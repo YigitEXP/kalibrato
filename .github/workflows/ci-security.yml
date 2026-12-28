@@ -1,0 +1,114 @@
+name: Kalibrato DevSecOps Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-verify:
+    name: Typecheck, i18n Parity & Build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Verify TR/EN parity and zero emojis
+        run: npm run check:i18n
+
+      - name: Typecheck and build production bundle
+        run: npm run build
+
+  trivy-fs-scan:
+    name: Trivy Filesystem & Config Scan
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy filesystem vulnerability scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'
+          format: 'table'
+
+      - name: Run Trivy Dockerfile & compose misconfig scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: 'config'
+          scan-ref: '.'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+          format: 'table'
+
+  container-and-k6:
+    name: Hardened Image Build, Trivy Image Scan & k6 Test
+    needs: [ build-and-verify, trivy-fs-scan ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build hardened Nginx image
+        run: docker build -t kalibrato-web:ci .
+
+      - name: Scan container image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: 'kalibrato-web:ci'
+          severity: 'HIGH,CRITICAL'
+          ignore-unfixed: true
+          exit-code: '1'
+          format: 'table'
+
+      - name: Run hardened container (read-only rootfs, cap_drop ALL)
+        run: |
+          docker run -d --name kalibrato-ci \
+            -p 8080:8080 \
+            --read-only \
+            --tmpfs /tmp:size=16m,noexec,nosuid,nodev \
+            --cap-drop ALL \
+            --security-opt no-new-privileges:true \
+            kalibrato-web:ci
+          for i in $(seq 1 15); do
+            if curl -sf http://127.0.0.1:8080/healthz >/dev/null; then
+              echo "Container healthy"
+              exit 0
+            fi
+            sleep 1
+          done
+          docker logs kalibrato-ci
+          exit 1
+
+      - name: Install Grafana k6
+        run: |
+          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
+          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
+          sudo apt-get update && sudo apt-get install -y k6
+
+      - name: Execute k6 security & load test
+        run: k6 run -e TARGET_URL=http://127.0.0.1:8080 vulnerability-tests/k6-loadtest.js
+
+      - name: Tear down test container
+        if: always()
+        run: docker rm -f kalibrato-ci || true
