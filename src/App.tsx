@@ -1,0 +1,204 @@
+import { useState } from 'react';
+import { AudioWaveform, Globe } from 'lucide-react';
+import { loadProgress, type StoredProgress } from './audio/progressStore';
+import { BRAND } from './config/brand';
+import { DeveloperNote } from './components/DeveloperNote';
+import { DictionStation } from './components/DictionStation';
+import { InfoSections } from './components/InfoSections';
+import { ProgressPanel } from './components/ProgressPanel';
+import { StudioStation } from './components/StudioStation';
+import { useI18n } from './i18n';
+
+export function App() {
+  const { locale, setLocale, t } = useI18n();
+  const [progress, setProgress] = useState<StoredProgress>(() => loadProgress());
+  const [activeTrack, setActiveTrack] = useState<'singing' | 'diction'>('singing');
+
+  return (
+    <div className="min-h-screen bg-[#121315] text-[#ECEAE4]">
+      {/* Sticky Top Header */}
+      <header className="sticky top-0 z-30 border-b border-[#272B31] bg-[#121315]/95 backdrop-blur-sm">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <a href="#top" className="flex items-center gap-2.5 text-[#ECEAE4] hover:opacity-90">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md border border-[#D4943A]/50 bg-[#D4943A]/12 text-[#D4943A]">
+              <AudioWaveform className="h-4 w-4" />
+            </span>
+            <span className="text-sm font-semibold tracking-tight">{BRAND.name}</span>
+            <span className="hidden rounded border border-[#272B31] bg-[#181A1D] px-1.5 py-0.5 font-mono-num text-[10px] text-[#8E8B83] sm:inline">
+              DSP
+            </span>
+          </a>
+
+          <nav className="hidden items-center gap-6 text-xs font-medium text-[#B4B0A8] md:flex">
+            <a href="#studio" className="hover:text-[#ECEAE4] transition-colors">
+              {t.nav.studio}
+            </a>
+            <a href="#cases" className="hover:text-[#ECEAE4] transition-colors">
+              {t.nav.cases}
+            </a>
+            <a href="#method" className="hover:text-[#ECEAE4] transition-colors">
+              {t.nav.method}
+            </a>
+            <a href="#roadmap" className="hover:text-[#ECEAE4] transition-colors">
+              {t.nav.roadmap}
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {/* Explicit TR / EN Toggle */}
+            <div
+              className="inline-flex items-center rounded-md border border-[#373C45] bg-[#181A1D] p-0.5"
+              role="group"
+              aria-label="Language"
+            >
+              <Globe className="mx-1.5 h-3.5 w-3.5 text-[#8E8B83]" />
+              {(['tr', 'en'] as const).map((lang) => (
+                <button
+                  key={lang}
+                  type="button"
+                  onClick={() => setLocale(lang)}
+                  className={`min-h-[30px] rounded px-2 text-xs font-semibold uppercase transition-colors cursor-pointer ${
+                    locale === lang
+                      ? 'bg-[#D4943A] text-[#121315]'
+                      : 'text-[#B4B0A8] hover:text-[#ECEAE4]'
+                  }`}
+                >
+                  {lang}
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main id="top">
+        {/* Focused Editorial Hero (3-second clarity, zero fluff) */}
+        <section className="border-b border-[#272B31] bg-[#141619]">
+          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+            <div className="max-w-3xl">
+              <div className="mb-3 inline-flex items-center gap-2 rounded border border-[#373C45] bg-[#181A1D] px-2.5 py-1 text-[11px] font-medium text-[#D4943A]">
+                {t.hero.eyebrow}
+              </div>
+              <h1 className="text-3xl font-semibold tracking-tight text-[#ECEAE4] sm:text-5xl sm:leading-[1.1]">
+                {t.hero.title}
+              </h1>
+              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#B4B0A8] sm:text-base">
+                {t.hero.subtitle}
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3">
+                <a
+                  href="#studio"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#D4943A] bg-[#D4943A] px-5 text-sm font-semibold text-[#121315] hover:bg-[#E0A14A] transition-colors"
+                >
+                  {t.hero.ctaPrimary}
+                </a>
+                <a
+                  href="#cases"
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#373C45] bg-[#181A1D] px-5 text-sm font-medium text-[#ECEAE4] hover:border-[#B4B0A8] transition-colors"
+                >
+                  {t.hero.ctaSecondary}
+                </a>
+              </div>
+            </div>
+
+            {/* Technical spec strip */}
+            <div className="mt-10 grid grid-cols-2 gap-3 border-t border-[#272B31] pt-6 sm:grid-cols-4">
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8B83]">
+                  {t.hero.specLatency}
+                </div>
+                <div className="mt-1 font-mono-num text-sm font-medium text-[#ECEAE4]">
+                  {locale === 'tr' ? 'Tarayıcı (Client)' : 'In-Browser (Client)'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8B83]">
+                  {t.hero.specPrivacy}
+                </div>
+                <div className="mt-1 font-mono-num text-sm font-medium text-[#42A871]">
+                  {locale === 'tr' ? '0 Byte Yükleme' : '0 Bytes Uploaded'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8B83]">
+                  {t.hero.specCost}
+                </div>
+                <div className="mt-1 font-mono-num text-sm font-medium text-[#ECEAE4]">
+                  $0 / {locale === 'tr' ? 'kullanıcı' : 'user'}
+                </div>
+              </div>
+              <div>
+                <div className="text-[11px] uppercase tracking-wider text-[#8E8B83]">
+                  {t.hero.specFormula}
+                </div>
+                <div className="mt-1 font-mono-num text-sm font-medium text-[#D4943A]">
+                  YIN + FFT + HNR
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Module Switcher: Singing Lessons vs Diction Training */}
+        <section id="studio-modules" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+          <div className="inline-flex rounded-lg border border-[#272B31] bg-[#141619] p-1">
+            <button
+              type="button"
+              onClick={() => setActiveTrack('singing')}
+              className={`min-h-[42px] rounded-md px-4 text-sm font-semibold transition-colors cursor-pointer ${
+                activeTrack === 'singing'
+                  ? 'bg-[#D4943A] text-[#121315]'
+                  : 'text-[#B4B0A8] hover:text-[#ECEAE4]'
+              }`}
+            >
+              {t.studio.moduleSinging}
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveTrack('diction')}
+              className={`min-h-[42px] rounded-md px-4 text-sm font-semibold transition-colors cursor-pointer ${
+                activeTrack === 'diction'
+                  ? 'bg-[#D4943A] text-[#121315]'
+                  : 'text-[#B4B0A8] hover:text-[#ECEAE4]'
+              }`}
+            >
+              {t.studio.moduleDiction}
+            </button>
+          </div>
+        </section>
+
+        {/* Active Station: Singing or Diction */}
+        {activeTrack === 'singing' ? (
+          <>
+            <StudioStation onProgressChange={setProgress} />
+            <ProgressPanel progress={progress} onProgressChange={setProgress} />
+          </>
+        ) : (
+          <section id="studio" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+            <DictionStation />
+          </section>
+        )}
+
+        {/* Respectful, non-intrusive developer note */}
+        <DeveloperNote />
+
+        {/* Real-Life Examples, Mathematics, Roadmap */}
+        <InfoSections />
+      </main>
+
+      <footer className="border-t border-[#272B31] bg-[#141619]">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-8 text-xs text-[#8E8B83] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <div>
+            <span className="font-semibold text-[#ECEAE4]">{BRAND.name}</span> — {t.footer.tagline}
+          </div>
+          <div className="flex flex-col gap-1 sm:items-end">
+            <span>{t.footer.privacy}</span>
+            <span className="text-[#8E8B83]/80">{t.footer.workingNameNote}</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+export default App;

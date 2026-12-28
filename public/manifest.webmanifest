@@ -1,0 +1,10 @@
+{
+  "name": "Kalibrato",
+  "short_name": "Kalibrato",
+  "description": "Acoustic vocal measurement, YIN pitch tracking, and honest singing calibration.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#121315",
+  "theme_color": "#121315",
+  "icons": []
+}

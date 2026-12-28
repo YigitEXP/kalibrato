@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #121315;
+  --bg-surface: #181A1D;
+  --bg-elevated: #1E2125;
+  --bg-well: #0E0F11;
+
+  --border-subtle: #272B31;
+  --border-strong: #373C45;
+
+  --ink-primary: #ECEAE4;
+  --ink-secondary: #B4B0A8;
+  --ink-muted: #8E8B83;
+
+  --accent-brass: #D4943A;
+  --accent-brass-dim: rgba(212, 148, 58, 0.14);
+  --status-ok: #42A871;
+  --status-ok-dim: rgba(66, 168, 113, 0.14);
+  --status-warn: #D99B38;
+  --status-warn-dim: rgba(217, 155, 56, 0.14);
+  --status-err: #DC5454;
+  --status-err-dim: rgba(220, 84, 84, 0.15);
+
+  --font-sans: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--bg-canvas);
+    color: var(--ink-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--accent-brass);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Subtle horizontal acoustic grid for canvas/meter wells */
+.acoustic-well {
+  background-color: var(--bg-well);
+  border: 1px solid var(--border-subtle);
+}
+
+.rack-panel {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+
+.rack-panel-elevated {
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-strong);
+}
+
+/* Clean custom range input */
+input[type="range"].studio-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--border-strong);
+  border-radius: 999px;
+  outline: none;
+}
+
+input[type="range"].studio-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent-brass);
+  border: 2px solid var(--bg-canvas);
+  cursor: pointer;
+}
+
+input[type="range"].studio-slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--accent-brass);
+  border: 2px solid var(--bg-canvas);
+  cursor: pointer;
+}
