@@ -100,14 +100,11 @@ jobs:
           docker logs kalibrato-ci
           exit 1
 
-      - name: Install Grafana k6
-        run: |
-          sudo gpg --no-default-keyring --keyring /usr/share/keyrings/k6-archive-keyring.gpg --keyserver hkp://keyserver.ubuntu.com:80 --recv-keys C5AD17C747E3415A3642D57D77C6C491D6AC1D69
-          echo "deb [signed-by=/usr/share/keyrings/k6-archive-keyring.gpg] https://dl.k6.io/deb stable main" | sudo tee /etc/apt/sources.list.d/k6.list
-          sudo apt-get update && sudo apt-get install -y k6
-
       - name: Execute k6 security & load test
-        run: k6 run -e TARGET_URL=http://127.0.0.1:8080 vulnerability-tests/k6-loadtest.js
+        run: |
+          docker run --rm --network host \
+            -v "${{ github.workspace }}/vulnerability-tests:/tests:ro" \
+            grafana/k6:latest run -e TARGET_URL=http://127.0.0.1:8080 /tests/k6-loadtest.js
 
       - name: Tear down test container
         if: always()

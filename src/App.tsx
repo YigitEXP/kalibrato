@@ -125,7 +125,7 @@ export function App() {
                   {t.hero.specCost}
                 </div>
                 <div className="mt-1 font-mono-num text-sm font-medium text-[#ECEAE4]">
-                  $0 / {locale === 'tr' ? 'kullanıcı' : 'user'}
+                  {locale === 'tr' ? 'Ücretsiz' : 'Free'}
                 </div>
               </div>
               <div>
