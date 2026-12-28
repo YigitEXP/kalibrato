@@ -11,6 +11,7 @@ export interface MicSession {
   audioCtx: AudioContext;
   analyser: AnalyserNode;
   sampleRate: number;
+  getSampleRate: () => number;
   stop: () => void;
 }
 
@@ -42,11 +43,13 @@ export function classifyMicError(err: unknown): MicErrorCode {
  * - Detects non-HTTPS insecure contexts explicitly before checking mediaDevices
  * - Handles iOS Safari post-permission suspended/interrupted AudioContext state
  * - Falls back to { audio: true } if raw DSP audio constraints are rejected
- * - Monitors track 'ended' events so unplugged mics or revoked permissions never fail silently
+ * - Tracks sampleRate shifts (e.g., Bluetooth headset switching)
+ * - Guarantees complete listener & track cleanup on stop() (zero double listeners / leaks)
  */
 export async function openMicrophoneSession(options?: {
   fftSize?: number;
   onUnexpectedEnd?: () => void;
+  onSampleRateChange?: (nextSampleRate: number, prevSampleRate: number) => void;
 }): Promise<{ ok: true; session: MicSession } | { ok: false; error: MicErrorCode }> {
   if (typeof window === 'undefined') {
     return { ok: false, error: 'unsupported' };
@@ -112,13 +115,40 @@ export async function openMicrophoneSession(options?: {
   source.connect(analyser);
 
   let stopped = false;
+  let resuming = false;
+  let lastSampleRate = ctx.sampleRate;
+
+  const checkSampleRate = () => {
+    if (stopped) return;
+    if (ctx.sampleRate !== lastSampleRate) {
+      const prev = lastSampleRate;
+      lastSampleRate = ctx.sampleRate;
+      options?.onSampleRateChange?.(lastSampleRate, prev);
+    }
+  };
 
   const handleStateChange = () => {
-    if (!stopped && (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted')) {
-      void ctx.resume().catch(() => {});
+    if (stopped) return;
+    checkSampleRate();
+    if (!resuming && (ctx.state === 'suspended' || (ctx.state as string) === 'interrupted')) {
+      resuming = true;
+      void ctx
+        .resume()
+        .catch(() => {})
+        .finally(() => {
+          resuming = false;
+        });
     }
   };
   ctx.addEventListener('statechange', handleStateChange);
+
+  const handleDeviceChange = () => {
+    if (!stopped) checkSampleRate();
+  };
+  const hasDeviceChangeApi = typeof navigator.mediaDevices.addEventListener === 'function';
+  if (hasDeviceChangeApi) {
+    navigator.mediaDevices.addEventListener('devicechange', handleDeviceChange);
+  }
 
   const tracks = stream.getAudioTracks();
   const handleTrackEnded = () => {
@@ -133,11 +163,18 @@ export async function openMicrophoneSession(options?: {
     if (stopped) return;
     stopped = true;
     ctx.removeEventListener('statechange', handleStateChange);
+    if (hasDeviceChangeApi) {
+      navigator.mediaDevices.removeEventListener('devicechange', handleDeviceChange);
+    }
     tracks.forEach((tr) => {
       tr.removeEventListener('ended', handleTrackEnded);
       tr.stop();
     });
-    source.disconnect();
+    try {
+      source.disconnect();
+    } catch {
+      // already disconnected
+    }
     if (ctx.state !== 'closed') {
       void ctx.close().catch(() => {});
     }
@@ -150,6 +187,7 @@ export async function openMicrophoneSession(options?: {
       audioCtx: ctx,
       analyser,
       sampleRate: ctx.sampleRate,
+      getSampleRate: () => ctx.sampleRate,
       stop,
     },
   };

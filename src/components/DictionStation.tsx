@@ -42,6 +42,7 @@ export function DictionStation() {
   const [micActive, setMicActive] = useState(false);
   const [micSampleRate, setMicSampleRate] = useState<number | null>(null);
   const [micErrorCode, setMicErrorCode] = useState<MicErrorCode | 'disconnected' | null>(null);
+  const [micStatusNotice, setMicStatusNotice] = useState<'sample_rate_changed' | 'silent_input' | null>(null);
   const [dFrame, setDFrame] = useState<DictionFrame>(EMPTY_DICTION);
 
   const vocalRef = useRef(new VocalDspAnalyzer());
@@ -50,6 +51,8 @@ export function DictionStation() {
   const bufRef = useRef<Float32Array<ArrayBuffer>>(new Float32Array(new ArrayBuffer(2048 * 4)));
   const rafRef = useRef<number | null>(null);
   const lastTickRef = useRef(0);
+  const silentSinceRef = useRef<number | null>(null);
+  const tabHiddenRef = useRef<boolean>(typeof document !== 'undefined' ? document.hidden : false);
   const stateRef = useRef({ mode, demoPreset, micActive });
 
   useEffect(() => {
@@ -61,21 +64,32 @@ export function DictionStation() {
       micSessionRef.current.stop();
       micSessionRef.current = null;
     }
+    silentSinceRef.current = null;
     setMicActive(false);
     setMicSampleRate(null);
+    setMicStatusNotice(null);
   }, []);
 
   const startMic = useCallback(async () => {
     setMicErrorCode(null);
+    setMicStatusNotice(null);
     stopMic();
 
     const res = await openMicrophoneSession({
       fftSize: 2048,
       onUnexpectedEnd: () => {
         micSessionRef.current = null;
+        silentSinceRef.current = null;
         setMicActive(false);
         setMicSampleRate(null);
+        setMicStatusNotice(null);
         setMicErrorCode('disconnected');
+      },
+      onSampleRateChange: (nextRate) => {
+        vocalRef.current.resetHistory();
+        dictionRef.current.reset();
+        setMicSampleRate(nextRate);
+        setMicStatusNotice('sample_rate_changed');
       },
     });
 
@@ -85,6 +99,7 @@ export function DictionStation() {
     }
 
     micSessionRef.current = res.session;
+    silentSinceRef.current = null;
     bufRef.current = new Float32Array(new ArrayBuffer(res.session.analyser.fftSize * 4));
     vocalRef.current.resetHistory();
     dictionRef.current.reset();
@@ -94,7 +109,17 @@ export function DictionStation() {
   }, [stopMic]);
 
   useEffect(() => {
+    const onVisibility = () => {
+      tabHiddenRef.current = document.hidden;
+      if (!document.hidden) {
+        vocalRef.current.resetHistory();
+        silentSinceRef.current = null;
+        lastTickRef.current = 0;
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
       stopMic();
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
     };
@@ -103,6 +128,7 @@ export function DictionStation() {
   useEffect(() => {
     const loop = (now: number) => {
       rafRef.current = requestAnimationFrame(loop);
+      if (tabHiddenRef.current) return;
       if (now - lastTickRef.current < 100) return;
       lastTickRef.current = now;
 
@@ -116,6 +142,15 @@ export function DictionStation() {
         const acoustic = vocalRef.current.analyze(bufRef.current, audioCtx.sampleRate, {
           timestamp: now,
         });
+        if (acoustic.dbfs < -70) {
+          if (silentSinceRef.current === null) silentSinceRef.current = now;
+          else if (now - silentSinceRef.current >= 4000) {
+            setMicStatusNotice((prev) => (prev === 'sample_rate_changed' ? prev : 'silent_input'));
+          }
+        } else {
+          silentSinceRef.current = null;
+          setMicStatusNotice((prev) => (prev === 'silent_input' ? null : prev));
+        }
         setDFrame(dictionRef.current.analyzeFromAcoustic(acoustic));
       } else if (s.mode === 'demo') {
         setDFrame(generateDemoDictionMetrics(s.demoPreset, now / 1000));
@@ -224,6 +259,20 @@ export function DictionStation() {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {micActive && micStatusNotice && (
+        <div
+          role="status"
+          className="mb-4 flex items-start gap-2.5 rounded-md border border-[#D99B38]/45 bg-[#D99B38]/10 px-4 py-3 text-xs leading-relaxed text-[#ECEAE4]"
+        >
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#D99B38]" />
+          <span>
+            {micStatusNotice === 'sample_rate_changed'
+              ? t.studio.micSampleRateChanged
+              : t.studio.micSilentWarning}
+          </span>
         </div>
       )}
 

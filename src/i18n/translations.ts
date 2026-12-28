@@ -41,6 +41,8 @@ export interface TranslationDict {
     micErrorNoDevice: string;
     micErrorBusy: string;
     micDisconnected: string;
+    micSampleRateChanged: string;
+    micSilentWarning: string;
     micErrorUnsupported: string;
     demoNote: string;
     demoPresets: {
@@ -345,6 +347,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         'Mikrofon şu an başka bir uygulama tarafından kullanılıyor olabilir. Diğer uygulamayı kapatıp tekrar dene.',
       micDisconnected:
         'Mikrofon bağlantısı kesildi. Cihazı kontrol edip yeniden başlatabilirsin.',
+      micSampleRateChanged:
+        'Ses girişinin örnekleme hızı değişti (ör. Bluetooth veya kulaklık geçişi). Önceki geçmiş sıfırlandı; analiz yeni hızda sürüyor.',
+      micSilentWarning:
+        'Yaklaşık 4 saniyedir mikrofon tamamen sessiz görünüyor. Kulaklık düğmesini, sistem ses girişini veya yanlış Bluetooth mikrofon seçimini kontrol et.',
       micErrorUnsupported: 'Bu tarayıcı mikrofon erişimini desteklemiyor. Hazır test seslerinden motoru deneyebilirsin.',
       demoNote:
         'Bu örnekler canlı mikrofonla aynı analizden geçer; ekranın neyi nasıl yakaladığını görmen için burada duruyor.',
@@ -814,6 +820,10 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         'Your microphone appears busy in another app. Close the other app and try again.',
       micDisconnected:
         'Microphone disconnected. Reconnect your input device and start again.',
+      micSampleRateChanged:
+        'Input sample rate changed (for example, after switching headphones or Bluetooth). History was reset and analysis continues at the new rate.',
+      micSilentWarning:
+        'The microphone has returned complete silence for ~4 seconds. Check your mute switch, system input device, or Bluetooth headset selection.',
       micErrorUnsupported: 'This browser does not support microphone capture. You can still test the sample signals.',
       demoNote:
         'These samples run through the exact same analyzer as a live mic so you can see what each metric picks up.',

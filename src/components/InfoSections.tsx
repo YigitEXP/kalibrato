@@ -3,7 +3,7 @@ import { useI18n } from '../i18n';
 import { MathMethodDiagram } from './AcousticVisuals';
 
 export function InfoSections() {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
 
   return (
     <>
@@ -79,7 +79,7 @@ export function InfoSections() {
             <div key={card.id} className="rack-panel rounded-xl p-5 flex flex-col justify-between">
               <div>
                 <h3 className="text-sm font-semibold text-[#ECEAE4]">{card.title}</h3>
-                <MathMethodDiagram id={card.id} />
+                <MathMethodDiagram id={card.id} locale={locale} />
                 <div className="my-3 acoustic-well rounded-md px-3.5 py-2.5 font-mono-num text-sm text-[#D4943A] overflow-x-auto">
                   {card.formula}
                 </div>
