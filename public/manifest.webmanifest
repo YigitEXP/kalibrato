@@ -1,10 +1,17 @@
 {
   "name": "Kalibrato",
   "short_name": "Kalibrato",
-  "description": "Acoustic vocal measurement, YIN pitch tracking, and honest singing calibration.",
+  "description": "Tarayıcıda şan ve diksiyon ölçümü.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#121315",
   "theme_color": "#121315",
-  "icons": []
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

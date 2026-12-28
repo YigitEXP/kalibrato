@@ -34,6 +34,10 @@ export function I18nProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = locale;
+    document.title =
+      locale === 'tr'
+        ? 'Kalibrato — Şan ve Diksiyon Ölçümü'
+        : 'Kalibrato — Singing and Diction Measurement';
   }, [locale]);
 
   return (
