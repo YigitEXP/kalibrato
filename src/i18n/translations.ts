@@ -249,6 +249,43 @@ export interface TranslationDict {
     bodyShort: string;
     signature: string;
   };
+  auth: {
+    loginBtn: string;
+    registerBtn: string;
+    logoutBtn: string;
+    loginTitle: string;
+    registerTitle: string;
+    loginSubtitle: string;
+    registerSubtitle: string;
+    nameLabel: string;
+    namePlaceholder: string;
+    emailLabel: string;
+    emailPlaceholder: string;
+    passwordLabel: string;
+    passwordPlaceholder: string;
+    loginSubmit: string;
+    registerSubmit: string;
+    noAccount: string;
+    haveAccount: string;
+    switchToRegister: string;
+    switchToLogin: string;
+    close: string;
+    localNote: string;
+    errors: {
+      invalidInput: string;
+      emailExists: string;
+      invalidCredentials: string;
+      cryptoUnavailable: string;
+    };
+  };
+  psychology: {
+    title: string;
+    body: string;
+    cards: {
+      title: string;
+      text: string;
+    }[];
+  };
 }
 
 export const TRANSLATIONS: Record<Locale, TranslationDict> = {
@@ -658,6 +695,54 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         'Testin ortasında seni bölmek istemedim. Kalibrato şu an ücretsiz; ileride yalnızca bazı ileri özellikler ücretli olacak.',
       signature: '— Kalibrato',
     },
+    auth: {
+      loginBtn: 'Giriş Yap',
+      registerBtn: 'Kayıt Ol',
+      logoutBtn: 'Çıkış',
+      loginTitle: 'Hesabına giriş yap',
+      registerTitle: 'Yerel hesap oluştur',
+      loginSubtitle: 'Kayıtların ve ses aralığı bilgin kendi profilinde tutulur.',
+      registerSubtitle: 'Kısa bir hesap aç; şan kayıtların misafir oturumundan ayrı saklansın.',
+      nameLabel: 'Adın',
+      namePlaceholder: 'Örn. Deniz',
+      emailLabel: 'E-posta',
+      emailPlaceholder: 'ornek@mail.com',
+      passwordLabel: 'Şifre',
+      passwordPlaceholder: 'En az 6 karakter',
+      loginSubmit: 'Giriş Yap',
+      registerSubmit: 'Hesabı Oluştur',
+      noAccount: 'Hesabın yok mu?',
+      haveAccount: 'Zaten hesabın var mı?',
+      switchToRegister: 'Kayıt ol',
+      switchToLogin: 'Giriş yap',
+      close: 'Kapat',
+      localNote:
+        'Bu sürümde hesaplar yalnızca bu tarayıcıda (PBKDF2-SHA256 ile özetlenerek) tutulur; şifren düz metin olarak saklanmaz ve sunucuya gönderilmez. Bulut eşitleme sonraki sürümde eklenecek.',
+      errors: {
+        invalidInput: 'Ad en az 2 karakter, geçerli bir e-posta ve en az 6 karakterli şifre gerekiyor.',
+        emailExists: 'Bu e-posta ile zaten bir yerel hesap açılmış.',
+        invalidCredentials: 'E-posta ya da şifre uyuşmuyor.',
+        cryptoUnavailable: 'Bu tarayıcı Web Crypto şifreleme desteğini sunmuyor.',
+      },
+    },
+    psychology: {
+      title: 'Kendi sesimizi neden olduğundan farklı duyarız?',
+      body: 'Ses kaydını ilk kez dinlediğinde “bu gerçekten benim sesim mi?” demen çok normal. Konuşurken ya da şarkı söylerken sesi yalnızca havadan değil, kafatası kemikleri üzerinden de duyarsın.',
+      cards: [
+        {
+          title: 'İçeriden daha tok ve doğru gelir',
+          text: 'Kemik iletimi alçak frekansları büyüttüğü için 30-40 cent pesleşmeyi ya da hafif boğukluğu kendi kulağın çoğu zaman saklar.',
+        },
+        {
+          title: 'Hızlı okumak sakin görünmeyi zorlaştırır',
+          text: 'Heyecanlanınca nefes aralığı daralır ve konuşma hızı bir anda dakikada 320 heceyi geçer. Küçük bir duraklama cümleye ağırlık katar.',
+        },
+        {
+          title: 'Fark etmek düzeltmenin yarısı',
+          text: 'Egzersizi ilk günde kusursuz yapmak gerekmiyor. Çizginin nerede düştüğünü görmek kulağı zamanla kendiliğinden eğitir.',
+        },
+      ],
+    },
   },
 
   en: {
@@ -1065,6 +1150,54 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       bodyShort:
         'Nothing will interrupt your practice mid-session. Kalibrato is free right now, with optional paid tools planned later.',
       signature: '— Kalibrato',
+    },
+    auth: {
+      loginBtn: 'Sign In',
+      registerBtn: 'Sign Up',
+      logoutBtn: 'Sign Out',
+      loginTitle: 'Sign in to your account',
+      registerTitle: 'Create a local account',
+      loginSubtitle: 'Your practice runs and range stay tied to your profile.',
+      registerSubtitle: 'Create a quick profile to keep your singing log separate from guest sessions.',
+      nameLabel: 'Name',
+      namePlaceholder: 'e.g. Alex',
+      emailLabel: 'Email',
+      emailPlaceholder: 'you@example.com',
+      passwordLabel: 'Password',
+      passwordPlaceholder: 'At least 6 characters',
+      loginSubmit: 'Sign In',
+      registerSubmit: 'Create Account',
+      noAccount: 'No account yet?',
+      haveAccount: 'Already have an account?',
+      switchToRegister: 'Sign up',
+      switchToLogin: 'Sign in',
+      close: 'Close',
+      localNote:
+        'In this version, accounts stay strictly inside your browser (hashed with PBKDF2-SHA256). Passwords are never stored in plain text or sent to a server. Cloud sync comes in a later release.',
+      errors: {
+        invalidInput: 'Enter a name (min 2 chars), a valid email, and a password of at least 6 characters.',
+        emailExists: 'An account with this email already exists on this browser.',
+        invalidCredentials: 'Email or password does not match.',
+        cryptoUnavailable: 'This browser does not support Web Crypto hashing.',
+      },
+    },
+    psychology: {
+      title: 'Why your own voice sounds different in recordings',
+      body: 'Almost everyone flinches the first time they hear a recording of themselves. While speaking or singing, you hear your voice through the air and through bone conduction inside your skull.',
+      cards: [
+        {
+          title: 'Inside your head it sounds warmer',
+          text: 'Bone conduction boosts low frequencies, which quietly hides a 30-40 cent flat drift or slightly muffled consonants.',
+        },
+        {
+          title: 'Rushing weakens clear points',
+          text: 'When you feel rushed, pauses vanish and speaking speed climbs past 320 syllables/min. A brief breath gives sentences room to land.',
+        },
+        {
+          title: 'Noticing is half the fix',
+          text: 'You do not need a spotless run on day one. Seeing where a note dips trains your ear over time on its own.',
+        },
+      ],
     },
   },
 };

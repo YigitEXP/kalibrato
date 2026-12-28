@@ -23,11 +23,15 @@ export interface StoredProgress {
   sessions: SessionRecord[];
 }
 
-const STORAGE_KEY = 'vocal_acoustics_progress_v1';
+const STORAGE_KEY_BASE = 'vocal_acoustics_progress_v1';
 
-export function loadProgress(): StoredProgress {
+function storageKeyFor(userId?: string | null): string {
+  return userId ? `${STORAGE_KEY_BASE}_${userId}` : STORAGE_KEY_BASE;
+}
+
+export function loadProgress(userId?: string | null): StoredProgress {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
+    const raw = localStorage.getItem(storageKeyFor(userId));
     if (!raw) return { rangeProfile: null, sessions: [] };
     const parsed = JSON.parse(raw) as StoredProgress;
     if (!Array.isArray(parsed.sessions)) return { rangeProfile: null, sessions: [] };
@@ -37,36 +41,36 @@ export function loadProgress(): StoredProgress {
   }
 }
 
-export function saveProgress(progress: StoredProgress): void {
+export function saveProgress(progress: StoredProgress, userId?: string | null): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    localStorage.setItem(storageKeyFor(userId), JSON.stringify(progress));
   } catch {
     // Storage quota or private mode - keep running silently in memory
   }
 }
 
-export function appendSession(record: SessionRecord): StoredProgress {
-  const current = loadProgress();
+export function appendSession(record: SessionRecord, userId?: string | null): StoredProgress {
+  const current = loadProgress(userId);
   const next: StoredProgress = {
     ...current,
     sessions: [record, ...current.sessions].slice(0, 30),
   };
-  saveProgress(next);
+  saveProgress(next, userId);
   return next;
 }
 
-export function saveRangeProfile(profile: RangeProfile): StoredProgress {
-  const current = loadProgress();
+export function saveRangeProfile(profile: RangeProfile, userId?: string | null): StoredProgress {
+  const current = loadProgress(userId);
   const next: StoredProgress = {
     ...current,
     rangeProfile: profile,
   };
-  saveProgress(next);
+  saveProgress(next, userId);
   return next;
 }
 
-export function clearProgress(): StoredProgress {
+export function clearProgress(userId?: string | null): StoredProgress {
   const empty: StoredProgress = { rangeProfile: null, sessions: [] };
-  saveProgress(empty);
+  saveProgress(empty, userId);
   return empty;
 }

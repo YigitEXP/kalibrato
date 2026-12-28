@@ -42,6 +42,7 @@ interface TracePoint {
 
 interface StudioStationProps {
   onProgressChange: (next: StoredProgress) => void;
+  userId?: string | null;
 }
 
 const DEMO_PRESETS: DemoPresetId[] = ['clean', 'flat', 'off_pitch', 'vibrato', 'strain'];
@@ -67,7 +68,7 @@ const EMPTY_FRAME: AcousticFrame = {
   spectrum: new Float32Array(48),
 };
 
-export function StudioStation({ onProgressChange }: StudioStationProps) {
+export function StudioStation({ onProgressChange, userId }: StudioStationProps) {
   const { t } = useI18n();
 
   const [mode, setMode] = useState<StudioMode>('demo');
@@ -304,7 +305,7 @@ export function StudioStation({ onProgressChange }: StudioStationProps) {
             isDemo: usingDemo,
           };
           setLastSession(record);
-          const updated = appendSession(record);
+          const updated = appendSession(record, userId);
           onProgressChange(updated);
           return;
         }
@@ -377,7 +378,7 @@ export function StudioStation({ onProgressChange }: StudioStationProps) {
         highMidi: rangeHighMidi,
         rangeClass,
         measuredAtIso: new Date().toISOString(),
-      });
+      }, userId);
       onProgressChange(updated);
       setRangeStatusMsg(t.studio.range.savedBanner);
     }

@@ -1,7 +1,9 @@
 import { useState } from 'react';
-import { AudioWaveform, Globe } from 'lucide-react';
+import { AudioWaveform, Globe, LogOut, User } from 'lucide-react';
+import { getActiveUser, signOutUser, type LocalUser } from './audio/authStore';
 import { loadProgress, type StoredProgress } from './audio/progressStore';
 import { BRAND } from './config/brand';
+import { AuthModal } from './components/AuthModal';
 import { DeveloperNote } from './components/DeveloperNote';
 import { DictionStation } from './components/DictionStation';
 import { InfoSections } from './components/InfoSections';
@@ -11,8 +13,22 @@ import { useI18n } from './i18n';
 
 export function App() {
   const { locale, setLocale, t } = useI18n();
-  const [progress, setProgress] = useState<StoredProgress>(() => loadProgress());
+  const [user, setUser] = useState<LocalUser | null>(() => getActiveUser());
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+  const [progress, setProgress] = useState<StoredProgress>(() => loadProgress(getActiveUser()?.id));
   const [activeTrack, setActiveTrack] = useState<'singing' | 'diction'>('singing');
+
+  const handleAuthenticated = (nextUser: LocalUser) => {
+    setUser(nextUser);
+    setProgress(loadProgress(nextUser.id));
+  };
+
+  const handleSignOut = () => {
+    signOutUser();
+    setUser(null);
+    setProgress(loadProgress(null));
+  };
 
   return (
     <div className="min-h-screen bg-[#121315] text-[#ECEAE4]">
@@ -45,6 +61,48 @@ export function App() {
           </nav>
 
           <div className="flex items-center gap-2">
+            {/* Local Account Auth Actions */}
+            {user ? (
+              <div className="flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#373C45] bg-[#181A1D] px-2.5 py-1.5 text-xs font-medium text-[#ECEAE4]">
+                  <User className="h-3.5 w-3.5 text-[#D4943A]" />
+                  <span className="max-w-[90px] truncate">{user.name}</span>
+                </span>
+                <button
+                  type="button"
+                  onClick={handleSignOut}
+                  className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-[#272B31] px-2 text-xs text-[#B4B0A8] hover:text-[#ECEAE4] cursor-pointer"
+                  aria-label={t.auth.logoutBtn}
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">{t.auth.logoutBtn}</span>
+                </button>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthModalMode('login');
+                    setAuthModalOpen(true);
+                  }}
+                  className="inline-flex min-h-[34px] items-center rounded-md border border-[#373C45] bg-[#181A1D] px-2.5 sm:px-3 text-xs font-medium text-[#ECEAE4] hover:border-[#B4B0A8] cursor-pointer"
+                >
+                  {t.auth.loginBtn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAuthModalMode('register');
+                    setAuthModalOpen(true);
+                  }}
+                  className="hidden sm:inline-flex min-h-[34px] items-center rounded-md border border-[#D4943A] bg-[#D4943A]/15 px-3 text-xs font-semibold text-[#D4943A] hover:bg-[#D4943A] hover:text-[#121315] transition-colors cursor-pointer"
+                >
+                  {t.auth.registerBtn}
+                </button>
+              </div>
+            )}
+
             {/* Explicit TR / EN Toggle */}
             <div
               className="inline-flex items-center rounded-md border border-[#373C45] bg-[#181A1D] p-0.5"
@@ -140,6 +198,24 @@ export function App() {
           </div>
         </section>
 
+        {/* Human psychology cue: bone conduction & noticing */}
+        <section className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
+          <div className="rounded-xl border border-[#272B31] bg-[#16181B] p-5 sm:p-6">
+            <h2 className="text-lg font-semibold text-[#ECEAE4]">{t.psychology.title}</h2>
+            <p className="mt-1.5 max-w-3xl text-sm leading-relaxed text-[#B4B0A8]">
+              {t.psychology.body}
+            </p>
+            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-3">
+              {t.psychology.cards.map((card) => (
+                <div key={card.title} className="acoustic-well rounded-lg p-3.5">
+                  <div className="text-xs font-semibold text-[#ECEAE4]">{card.title}</div>
+                  <p className="mt-1 text-xs leading-relaxed text-[#B4B0A8]">{card.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Module Switcher: Singing Lessons vs Diction Training */}
         <section id="studio-modules" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
           <div className="inline-flex rounded-lg border border-[#272B31] bg-[#141619] p-1">
@@ -171,8 +247,8 @@ export function App() {
         {/* Active Station: Singing or Diction */}
         {activeTrack === 'singing' ? (
           <>
-            <StudioStation onProgressChange={setProgress} />
-            <ProgressPanel progress={progress} onProgressChange={setProgress} />
+            <StudioStation onProgressChange={setProgress} userId={user?.id} />
+            <ProgressPanel progress={progress} onProgressChange={setProgress} userId={user?.id} />
           </>
         ) : (
           <section id="studio" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
@@ -198,6 +274,13 @@ export function App() {
           </div>
         </div>
       </footer>
+
+      <AuthModal
+        isOpen={authModalOpen}
+        initialMode={authModalMode}
+        onClose={() => setAuthModalOpen(false)}
+        onAuthenticated={handleAuthenticated}
+      />
     </div>
   );
 }

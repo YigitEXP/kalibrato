@@ -7,9 +7,10 @@ import { useI18n } from '../i18n';
 interface ProgressPanelProps {
   progress: StoredProgress;
   onProgressChange: (next: StoredProgress) => void;
+  userId?: string | null;
 }
 
-export function ProgressPanel({ progress, onProgressChange }: ProgressPanelProps) {
+export function ProgressPanel({ progress, onProgressChange, userId }: ProgressPanelProps) {
   const { t, locale } = useI18n();
   const [confirmingClear, setConfirmingClear] = useState(false);
 
@@ -47,7 +48,7 @@ export function ProgressPanel({ progress, onProgressChange }: ProgressPanelProps
                 <button
                   type="button"
                   onClick={() => {
-                    onProgressChange(clearProgress());
+                    onProgressChange(clearProgress(userId));
                     setConfirmingClear(false);
                   }}
                   className="inline-flex min-h-[38px] items-center gap-1.5 rounded border border-[#DC5454] bg-[#DC5454]/15 px-3 text-xs font-medium text-[#ECEAE4] cursor-pointer"

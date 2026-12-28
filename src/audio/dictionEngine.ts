@@ -20,35 +20,90 @@ export interface DictionFrame {
 }
 
 export interface DictionDrill {
-  id: 'pacing' | 'consonants' | 'prosody' | 'twister';
+  id: 'madonna' | 'martin_eden' | 'crime' | 'metamorphosis' | 'consonants' | 'twister';
   targetSpmMin: number;
   targetSpmMax: number;
   tr: {
     title: string;
     focus: string;
     text: string;
+    source?: string;
   };
   en: {
     title: string;
     focus: string;
     text: string;
+    source?: string;
   };
 }
 
 export const DICTION_DRILLS: DictionDrill[] = [
   {
-    id: 'pacing',
-    targetSpmMin: 185,
-    targetSpmMax: 270,
+    id: 'madonna',
+    targetSpmMin: 175,
+    targetSpmMax: 255,
     tr: {
-      title: 'Dengeli Nefes ve Tempo',
-      focus: 'Noktalama duraklamalarını koruyarak sabit hızda oku.',
-      text: 'Sabahın erken saatlerinde pencereyi araladığında serin hava odaya doldu. Acele etmeden derin bir nefes aldı, omuzlarını gevşetti ve söyleyeceği ilk cümleyi zihninde kurdu.',
+      title: 'Kürk Mantolu Madonna',
+      focus: 'Yavaş başla, virgüllerde nefesi kesmeden küçük bir bekleme ver.',
+      text: 'Dünyanın en basit, en zavallı, hatta en ahmak adamı bile, insanı hayretten hayrete düşürecek ne müthiş ve karışık bir ruha maliktir! Niçin bunu anlamaktan bu kadar kaçıyor ve insan dedikleri mahluku anlaşılması ve hakkında hüküm verilmesi en kolay şeylerden biri zannediyoruz?',
+      source: 'Kürk Mantolu Madonna — Sabahattin Ali (1943, kamu malı · bölüm içi alıntı)',
     },
     en: {
-      title: 'Balanced Breath & Pacing',
-      focus: 'Keep punctuation pauses crisp and hold a steady syllable rate.',
-      text: 'When she opened the window early in the morning, cool air filled the room. Without rushing, she took a calm breath, lowered her shoulders, and shaped the opening sentence clearly.',
+      title: 'Madonna in a Fur Coat',
+      focus: 'Keep a steady, thoughtful pace and pause cleanly at each comma.',
+      text: 'Even the simplest, most ordinary person carries a startlingly complex inner world. Why do we rush to judge people as if their lives were easy to read in a single glance?',
+      source: 'Inspired by Madonna in a Fur Coat — Sabahattin Ali (1943, public domain)',
+    },
+  },
+  {
+    id: 'martin_eden',
+    targetSpmMin: 185,
+    targetSpmMax: 265,
+    tr: {
+      title: 'Martin Eden',
+      focus: 'Cümle sonlarını düşürmeden merak ve vurgu tonunu canlı tut.',
+      text: 'Öğrenmek, yalnızca kitap sayfalarını çevirmekten ibaret bir iş değildi. Her yeni kelime zihninde yeni bir pencere açıyor, daha önce hiç fark etmediği sesleri, renkleri ve düşünceleri bir anda görünür kılıyordu.',
+      source: 'Martin Eden — Jack London (1909, kamu malı · serbest uyarlama)',
+    },
+    en: {
+      title: 'Martin Eden',
+      focus: 'Hold clear energy through the end of each clause without speeding up.',
+      text: 'The secret of life was not hidden in distant halls alone. Every page he read widened the room around him, turning quiet habits of thought into something sharp, curious, and unmistakably his own.',
+      source: 'Martin Eden — Jack London (1909, public domain · excerpt theme)',
+    },
+  },
+  {
+    id: 'crime',
+    targetSpmMin: 170,
+    targetSpmMax: 245,
+    tr: {
+      title: 'Suç ve Ceza',
+      focus: 'Kısa ve uzun cümleler arasındaki ritim farkını duyur.',
+      text: 'İnsan bazen bir düşüncenin peşine takılır ve günlerce onun gölgesinde yürür. Dışarıda herkes aynı telaşla akıp giderken, zihninin içinde bambaşka bir şehir uyanır; en küçük tereddüt bile büyük bir sese dönüşür.',
+      source: 'Suç ve Ceza — Fyodor Dostoyevski (1866, kamu malı · serbest uyarlama)',
+    },
+    en: {
+      title: 'Crime and Punishment',
+      focus: 'Let short and long clauses breathe differently instead of reading in one flat rhythm.',
+      text: 'Sometimes a single thought follows you through crowded streets while nobody around you notices. On the outside everything keeps its usual hurry; inside, a small hesitation grows louder than the traffic.',
+      source: 'Crime and Punishment — Fyodor Dostoevsky (1866, public domain · excerpt theme)',
+    },
+  },
+  {
+    id: 'metamorphosis',
+    targetSpmMin: 180,
+    targetSpmMax: 260,
+    tr: {
+      title: 'Dönüşüm',
+      focus: 'Sakin bir anlatıcı tonuyla heceleri yuvarlamadan oku.',
+      text: 'Sabah alışıldık saatinde uyandığında odanın her zamankinden daha sessiz olduğunu fark etti. Pencereden düşen solgun ışık, dün geceden kalan tüm alışkanlıkların bir anda değiştiğini sessizce hatırlatıyordu.',
+      source: 'Dönüşüm — Franz Kafka (1915, kamu malı · serbest uyarlama)',
+    },
+    en: {
+      title: 'The Metamorphosis',
+      focus: 'Aim for a calm narrator voice with clean word endings.',
+      text: 'When he woke at his usual hour, the room felt unexpectedly quiet. Pale morning light across the wall softly reminded him that the habits of yesterday no longer fit the morning ahead.',
+      source: 'The Metamorphosis — Franz Kafka (1915, public domain · excerpt theme)',
     },
   },
   {
@@ -56,29 +111,14 @@ export const DICTION_DRILLS: DictionDrill[] = [
     targetSpmMin: 170,
     targetSpmMax: 260,
     tr: {
-      title: 'Ünsüz Netliği ve Boğumlama',
+      title: 'Ünsüz Netliği',
       focus: 'Son heceleri yutmadan özellikle s, ş, t, k ve p seslerini net çıkar.',
       text: 'Şemsipaşa pasajında sesi büzüşesiceler. Kırk kırık küp, kırkının da kulpu kırık kara küp. Keskin bıçak kağıdı takır tukur keserken sessizliği bozdu.',
     },
     en: {
-      title: 'Consonant Definition',
+      title: 'Consonant Clarity',
       focus: 'Release final t, k, p, and s consonants cleanly without swallowing endings.',
       text: 'Crisp consonants carry meaning across a quiet hall. Six slick slim sycamore saplings stood steadily along the stone steps beside the station.',
-    },
-  },
-  {
-    id: 'prosody',
-    targetSpmMin: 180,
-    targetSpmMax: 265,
-    tr: {
-      title: 'Tonlama ve Monotonluk Kırma',
-      focus: 'Önemli kelimelerde perdeyi hafifçe yükseltip düşür; tekdüze okuma.',
-      text: 'Neden bazı sesler birkaç saniye içinde dikkatimizi çekerken diğerleri hemen unutulur? Çünkü anlam yalnızca kelimelerde değil, vurgunun ve sessizliğin dengesindedir.',
-    },
-    en: {
-      title: 'Pitch Variation & Prosody',
-      focus: 'Avoid flat monotone reading; lift and land key ideas with natural pitch range.',
-      text: 'Why do some voices hold our attention within seconds while others fade away? Because meaning lives not only in the words, but in the contrast between emphasis and pause.',
     },
   },
   {
@@ -86,12 +126,12 @@ export const DICTION_DRILLS: DictionDrill[] = [
     targetSpmMin: 200,
     targetSpmMax: 290,
     tr: {
-      title: 'Hız Kontrol Tekerlemesi',
+      title: 'Hız Kontrolü',
       focus: 'Hızlanırken heceleri yuvarlamadan anlaşılırlığı koru.',
       text: 'Bir berber bir berbere gel beraber bir berber dükkanı açalım demiş. Al bu takatukaları takatukacıya takatukalatmaya götür.',
     },
     en: {
-      title: 'Articulation Control Drill',
+      title: 'Pace Control Drill',
       focus: 'Hold clear separation between syllables as tempo rises.',
       text: 'Red leather, yellow leather. Unique New York, you know you need unique New York. Proper copper coffee pot.',
     },

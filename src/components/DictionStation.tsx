@@ -37,7 +37,7 @@ export function DictionStation() {
 
   const [mode, setMode] = useState<'demo' | 'live'>('demo');
   const [demoPreset, setDemoPreset] = useState<DictionDemoPreset>('rushed');
-  const [selectedDrillId, setSelectedDrillId] = useState<DictionDrill['id']>('pacing');
+  const [selectedDrillId, setSelectedDrillId] = useState<DictionDrill['id']>('madonna');
   const [micActive, setMicActive] = useState(false);
   const [micError, setMicError] = useState<string | null>(null);
   const [dFrame, setDFrame] = useState<DictionFrame>(EMPTY_DICTION);
@@ -294,6 +294,9 @@ export function DictionStation() {
         </div>
 
         <p className="text-base leading-relaxed text-[#ECEAE4] sm:text-lg">{drillText.text}</p>
+        {drillText.source && (
+          <p className="mt-2 text-[11px] italic text-[#8E8B83]">{drillText.source}</p>
+        )}
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-[#272B31] pt-2.5 text-xs text-[#8E8B83]">
           <span>{drillText.focus}</span>
           <span className="font-mono-num text-[#D4943A]">
