@@ -8,6 +8,8 @@ export interface TranslationDict {
     cases: string;
     roadmap: string;
     openStudio: string;
+    menuOpen: string;
+    menuClose: string;
   };
   hero: {
     eyebrow: string;
@@ -32,7 +34,13 @@ export interface TranslationDict {
     startMic: string;
     stopMic: string;
     micHint: string;
+    micLiveBadge: string;
     micErrorDenied: string;
+    micErrorDeniedHelp: string;
+    micErrorInsecure: string;
+    micErrorNoDevice: string;
+    micErrorBusy: string;
+    micDisconnected: string;
     micErrorUnsupported: string;
     demoNote: string;
     demoPresets: {
@@ -297,6 +305,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       cases: 'Örnekler',
       roadmap: 'Planım',
       openStudio: 'Stüdyoyu Aç',
+      menuOpen: 'Menüyü aç',
+      menuClose: 'Menüyü kapat',
     },
     hero: {
       eyebrow: 'Tarayıcıda şan ve diksiyon çalışması',
@@ -323,7 +333,18 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       startMic: 'Mikrofonu Aç',
       stopMic: 'Durdur',
       micHint: 'Sesin bilgisayarından ya da telefonundan çıkmaz; analiz tarayıcının içinde yapılır.',
-      micErrorDenied: 'Mikrofon izni kapalı görünüyor. Tarayıcı ayarlarından izin verebilir ya da hazır test sesleriyle devam edebilirsin.',
+      micLiveBadge: 'Canlı Mikrofon',
+      micErrorDenied: 'Mikrofon izni kapalı görünüyor.',
+      micErrorDeniedHelp:
+        'İzin vermek için: Masaüstü tarayıcılarda adres çubuğunun solundaki ayar/kilit simgesinden Mikrofon iznini “İzin Ver” yap. iPhone/iPad Safari’de adres çubuğundaki “aA” veya sayfa ayarları simgesinden Web Sitesi Ayarları → Mikrofon → İzin Ver seçeneğini açıp tekrar dene.',
+      micErrorInsecure:
+        'Güvenli bağlantı (HTTPS) olmadan tarayıcılar mikrofon erişimini kapatır. Siteyi https://kalibrato.vercel.app veya localhost üzerinden aç.',
+      micErrorNoDevice:
+        'Takılı bir mikrofon bulunamadı. Kulaklık ya da mikrofon bağlantısını kontrol edip tekrar dene.',
+      micErrorBusy:
+        'Mikrofon şu an başka bir uygulama tarafından kullanılıyor olabilir. Diğer uygulamayı kapatıp tekrar dene.',
+      micDisconnected:
+        'Mikrofon bağlantısı kesildi. Cihazı kontrol edip yeniden başlatabilirsin.',
       micErrorUnsupported: 'Bu tarayıcı mikrofon erişimini desteklemiyor. Hazır test seslerinden motoru deneyebilirsin.',
       demoNote:
         'Bu örnekler canlı mikrofonla aynı analizden geçer; ekranın neyi nasıl yakaladığını görmen için burada duruyor.',
@@ -753,6 +774,8 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       cases: 'Examples',
       roadmap: 'What’s Next',
       openStudio: 'Open Studio',
+      menuOpen: 'Open menu',
+      menuClose: 'Close menu',
     },
     hero: {
       eyebrow: 'Browser-based singing and diction practice',
@@ -779,7 +802,18 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
       startMic: 'Start Mic',
       stopMic: 'Stop',
       micHint: 'Your audio stays on your device; everything runs locally inside the browser.',
-      micErrorDenied: 'Microphone access is blocked. Enable it in browser settings, or try the sample signals tab.',
+      micLiveBadge: 'Live Mic',
+      micErrorDenied: 'Microphone access is blocked.',
+      micErrorDeniedHelp:
+        'How to allow it: On Chrome, Firefox, or Edge, click the tune/lock icon next to the address bar and set Microphone to Allow. On iPhone/iPad Safari, tap “aA” or the page settings icon → Website Settings → Microphone → Allow, then try again.',
+      micErrorInsecure:
+        'Browsers block microphone capture over non-HTTPS connections. Open https://kalibrato.vercel.app or localhost instead.',
+      micErrorNoDevice:
+        'No microphone was detected. Check your headset or input device and try again.',
+      micErrorBusy:
+        'Your microphone appears busy in another app. Close the other app and try again.',
+      micDisconnected:
+        'Microphone disconnected. Reconnect your input device and start again.',
       micErrorUnsupported: 'This browser does not support microphone capture. You can still test the sample signals.',
       demoNote:
         'These samples run through the exact same analyzer as a live mic so you can see what each metric picks up.',

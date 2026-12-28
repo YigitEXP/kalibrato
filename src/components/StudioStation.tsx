@@ -14,6 +14,7 @@ import {
   Waves,
 } from 'lucide-react';
 import { VocalDspAnalyzer, type AcousticFrame, type AcousticVerdict } from '../audio/dspEngine';
+import { openMicrophoneSession, type MicErrorCode, type MicSession } from '../audio/microphoneStream';
 import {
   classifyVocalRange,
   EXERCISES,
@@ -73,7 +74,8 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
 
   const [mode, setMode] = useState<StudioMode>('demo');
   const [micActive, setMicActive] = useState(false);
-  const [micError, setMicError] = useState<string | null>(null);
+  const [micSampleRate, setMicSampleRate] = useState<number | null>(null);
+  const [micErrorCode, setMicErrorCode] = useState<MicErrorCode | 'disconnected' | null>(null);
   const [demoPreset, setDemoPreset] = useState<DemoPresetId>('flat');
   const [targetMidi, setTargetMidi] = useState<number>(57); // A3
   const [concertA4, setConcertA4] = useState<number>(440);
@@ -97,9 +99,7 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
 
   // Audio refs
   const analyzerRef = useRef<VocalDspAnalyzer>(new VocalDspAnalyzer());
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const analyserNodeRef = useRef<AnalyserNode | null>(null);
-  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const micSessionRef = useRef<MicSession | null>(null);
   const micBufferRef = useRef<Float32Array<ArrayBuffer>>(new Float32Array(new ArrayBuffer(2048 * 4)));
   const demoPhaseRef = useRef({ phase: 0, time: 0 });
   const rafRef = useRef<number | null>(null);
@@ -127,52 +127,40 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
   const activeTolerance = mode === 'exercise' ? activeExercise.toleranceCents : 25;
 
   const stopMicrophone = useCallback(() => {
-    if (mediaStreamRef.current) {
-      mediaStreamRef.current.getTracks().forEach((tr) => tr.stop());
-      mediaStreamRef.current = null;
+    if (micSessionRef.current) {
+      micSessionRef.current.stop();
+      micSessionRef.current = null;
     }
-    if (audioCtxRef.current) {
-      void audioCtxRef.current.close();
-      audioCtxRef.current = null;
-    }
-    analyserNodeRef.current = null;
     setMicActive(false);
+    setMicSampleRate(null);
   }, []);
 
   const startMicrophone = useCallback(async () => {
-    setMicError(null);
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setMicError(t.studio.micErrorUnsupported);
+    setMicErrorCode(null);
+    stopMicrophone();
+
+    const res = await openMicrophoneSession({
+      fftSize: 2048,
+      onUnexpectedEnd: () => {
+        micSessionRef.current = null;
+        setMicActive(false);
+        setMicSampleRate(null);
+        setMicErrorCode('disconnected');
+      },
+    });
+
+    if (!res.ok) {
+      setMicErrorCode(res.error);
       return;
     }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
-      });
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
-      const source = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 2048;
-      analyser.smoothingTimeConstant = 0;
-      source.connect(analyser);
 
-      mediaStreamRef.current = stream;
-      audioCtxRef.current = ctx;
-      analyserNodeRef.current = analyser;
-      micBufferRef.current = new Float32Array(new ArrayBuffer(analyser.fftSize * 4));
-      analyzerRef.current.resetHistory();
-      setMicActive(true);
-    } catch {
-      setMicError(t.studio.micErrorDenied);
-    }
-  }, [t.studio.micErrorDenied, t.studio.micErrorUnsupported]);
+    micSessionRef.current = res.session;
+    micBufferRef.current = new Float32Array(new ArrayBuffer(res.session.analyser.fftSize * 4));
+    analyzerRef.current.resetHistory();
+    setMicSampleRate(res.session.sampleRate);
+    setMicActive(true);
+    setMode((prev) => (prev === 'demo' ? 'live' : prev));
+  }, [stopMicrophone]);
 
   useEffect(() => {
     return () => {
@@ -233,10 +221,14 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
       let sampleRate = 48000;
       let usingDemo = false;
 
-      if (s.micActive && analyserNodeRef.current && audioCtxRef.current) {
-        analyserNodeRef.current.getFloatTimeDomainData(micBufferRef.current);
+      if (s.micActive && micSessionRef.current) {
+        const { audioCtx, analyser } = micSessionRef.current;
+        if (audioCtx.state === 'suspended' || (audioCtx.state as string) === 'interrupted') {
+          void audioCtx.resume().catch(() => {});
+        }
+        analyser.getFloatTimeDomainData(micBufferRef.current);
         samples = micBufferRef.current;
-        sampleRate = audioCtxRef.current.sampleRate;
+        sampleRate = audioCtx.sampleRate;
       } else if (s.mode === 'demo' || (s.mode === 'exercise' && !s.micActive && s.exerciseRunning)) {
         usingDemo = true;
         samples = generateDemoVocalFrame(
@@ -462,16 +454,45 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
             <Volume2 className="h-4 w-4 text-[#D4943A]" />
             <span>{t.studio.playRefTone}</span>
           </button>
+          {micActive && micSampleRate && (
+            <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#42A871]/40 bg-[#42A871]/10 px-2.5 font-mono-num text-xs text-[#42A871]">
+              <span className="h-2 w-2 rounded-full bg-[#42A871]" />
+              <span>
+                {t.studio.micLiveBadge} · {(micSampleRate / 1000).toFixed(1)} kHz
+              </span>
+            </span>
+          )}
         </div>
       </div>
 
-      {micError && (
+      {micErrorCode && (
         <div
           role="alert"
-          className="mb-4 flex items-center gap-2.5 rounded-md border border-[#DC5454]/50 bg-[#DC5454]/12 px-4 py-3 text-sm text-[#ECEAE4]"
+          className="mb-4 rounded-md border border-[#DC5454]/50 bg-[#DC5454]/12 px-4 py-3 text-sm text-[#ECEAE4]"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC5454]" />
-          <span>{micError}</span>
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC5454]" />
+            <div className="space-y-1">
+              <div className="font-medium">
+                {micErrorCode === 'permission_denied'
+                  ? t.studio.micErrorDenied
+                  : micErrorCode === 'insecure_context'
+                    ? t.studio.micErrorInsecure
+                    : micErrorCode === 'no_device'
+                      ? t.studio.micErrorNoDevice
+                      : micErrorCode === 'device_busy'
+                        ? t.studio.micErrorBusy
+                        : micErrorCode === 'disconnected'
+                          ? t.studio.micDisconnected
+                          : t.studio.micErrorUnsupported}
+              </div>
+              {micErrorCode === 'permission_denied' && (
+                <p className="text-xs leading-relaxed text-[#ECEAE4]/85">
+                  {t.studio.micErrorDeniedHelp}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -491,7 +512,7 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
               key={id}
               type="button"
               onClick={() => handleModeSwitch(id)}
-              className={`inline-flex min-h-[40px] items-center gap-2 rounded-md border px-3.5 text-sm font-medium transition-colors cursor-pointer ${
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-3.5 text-sm font-medium transition-colors cursor-pointer ${
                 active
                   ? 'border-[#D4943A]/70 bg-[#D4943A]/14 text-[#ECEAE4]'
                   : 'border-transparent bg-transparent text-[#B4B0A8] hover:bg-[#1E2125] hover:text-[#ECEAE4]'
@@ -552,7 +573,7 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
               <button
                 type="button"
                 onClick={handleToggleRangeScan}
-                className={`inline-flex min-h-[42px] shrink-0 items-center gap-2 rounded-md border px-4 text-sm font-medium cursor-pointer ${
+                className={`inline-flex min-h-[44px] shrink-0 items-center gap-2 rounded-md border px-4 text-sm font-medium cursor-pointer ${
                   rangeScanning
                     ? 'border-[#42A871] bg-[#42A871] text-[#121315]'
                     : 'border-[#D4943A] bg-[#D4943A]/15 text-[#ECEAE4] hover:bg-[#D4943A]/25'
@@ -631,7 +652,7 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
                     type="button"
                     disabled={exerciseRunning}
                     onClick={() => setKeyShift((s) => Math.max(-12, s - 1))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#373C45] bg-[#1E2125] text-[#ECEAE4] cursor-pointer disabled:opacity-40"
+                    className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded border border-[#373C45] bg-[#1E2125] text-[#ECEAE4] cursor-pointer disabled:opacity-40"
                     aria-label={t.studio.semitoneDown}
                   >
                     <Minus className="h-3.5 w-3.5" />
@@ -643,7 +664,7 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
                     type="button"
                     disabled={exerciseRunning}
                     onClick={() => setKeyShift((s) => Math.min(12, s + 1))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#373C45] bg-[#1E2125] text-[#ECEAE4] cursor-pointer disabled:opacity-40"
+                    className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded border border-[#373C45] bg-[#1E2125] text-[#ECEAE4] cursor-pointer disabled:opacity-40"
                     aria-label={t.studio.semitoneUp}
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -657,7 +678,7 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
               <button
                 type="button"
                 onClick={handleToggleExercise}
-                className={`inline-flex min-h-[42px] items-center gap-2 rounded-md border px-4 text-sm font-medium cursor-pointer ${
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-4 text-sm font-medium cursor-pointer ${
                   exerciseRunning
                     ? 'border-[#DC5454] bg-[#DC5454]/15 text-[#ECEAE4]'
                     : 'border-[#D4943A] bg-[#D4943A] text-[#121315]'
@@ -752,11 +773,11 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
                 </span>
               </div>
               {mode !== 'exercise' && (
-                <div className="flex items-center gap-1">
+                <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => setTargetMidi((m) => Math.max(40, m - 1))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#373C45] bg-[#1E2125] text-[#ECEAE4] hover:border-[#D4943A] cursor-pointer"
+                    className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded border border-[#373C45] bg-[#1E2125] text-[#ECEAE4] hover:border-[#D4943A] cursor-pointer"
                     aria-label={t.studio.semitoneDown}
                   >
                     <Minus className="h-3.5 w-3.5" />
@@ -764,7 +785,7 @@ export function StudioStation({ onProgressChange, userId }: StudioStationProps) 
                   <button
                     type="button"
                     onClick={() => setTargetMidi((m) => Math.min(79, m + 1))}
-                    className="inline-flex h-8 w-8 items-center justify-center rounded border border-[#373C45] bg-[#1E2125] text-[#ECEAE4] hover:border-[#D4943A] cursor-pointer"
+                    className="inline-flex h-11 w-11 sm:h-9 sm:w-9 items-center justify-center rounded border border-[#373C45] bg-[#1E2125] text-[#ECEAE4] hover:border-[#D4943A] cursor-pointer"
                     aria-label={t.studio.semitoneUp}
                   >
                     <Plus className="h-3.5 w-3.5" />
@@ -919,7 +940,7 @@ function MetricCell({
 
   return (
     <div className="acoustic-well rounded-md px-3 py-2.5">
-      <div className="truncate text-[10px] uppercase tracking-wider text-[#8E8B83]">{label}</div>
+      <div className="leading-tight break-words text-[10px] uppercase tracking-wider text-[#8E8B83]">{label}</div>
       <div className="mt-1 flex items-baseline gap-1 font-mono-num">
         <span className="text-base font-semibold" style={{ color: valueColor }}>
           {value}

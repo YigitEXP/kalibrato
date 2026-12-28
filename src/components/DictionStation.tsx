@@ -17,6 +17,7 @@ import {
   type DictionFrame,
 } from '../audio/dictionEngine';
 import { VocalDspAnalyzer } from '../audio/dspEngine';
+import { openMicrophoneSession, type MicErrorCode, type MicSession } from '../audio/microphoneStream';
 import { useI18n } from '../i18n';
 
 const DEMO_PRESETS: DictionDemoPreset[] = ['balanced', 'rushed', 'monotone', 'muffled'];
@@ -39,14 +40,13 @@ export function DictionStation() {
   const [demoPreset, setDemoPreset] = useState<DictionDemoPreset>('rushed');
   const [selectedDrillId, setSelectedDrillId] = useState<DictionDrill['id']>('madonna');
   const [micActive, setMicActive] = useState(false);
-  const [micError, setMicError] = useState<string | null>(null);
+  const [micSampleRate, setMicSampleRate] = useState<number | null>(null);
+  const [micErrorCode, setMicErrorCode] = useState<MicErrorCode | 'disconnected' | null>(null);
   const [dFrame, setDFrame] = useState<DictionFrame>(EMPTY_DICTION);
 
   const vocalRef = useRef(new VocalDspAnalyzer());
   const dictionRef = useRef(new DictionAnalyzer());
-  const audioCtxRef = useRef<AudioContext | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const streamRef = useRef<MediaStream | null>(null);
+  const micSessionRef = useRef<MicSession | null>(null);
   const bufRef = useRef<Float32Array<ArrayBuffer>>(new Float32Array(new ArrayBuffer(2048 * 4)));
   const rafRef = useRef<number | null>(null);
   const lastTickRef = useRef(0);
@@ -57,54 +57,41 @@ export function DictionStation() {
   }, [mode, demoPreset, micActive]);
 
   const stopMic = useCallback(() => {
-    if (streamRef.current) {
-      streamRef.current.getTracks().forEach((tr) => tr.stop());
-      streamRef.current = null;
+    if (micSessionRef.current) {
+      micSessionRef.current.stop();
+      micSessionRef.current = null;
     }
-    if (audioCtxRef.current) {
-      void audioCtxRef.current.close();
-      audioCtxRef.current = null;
-    }
-    analyserRef.current = null;
     setMicActive(false);
+    setMicSampleRate(null);
   }, []);
 
   const startMic = useCallback(async () => {
-    setMicError(null);
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setMicError(t.studio.micErrorUnsupported);
+    setMicErrorCode(null);
+    stopMic();
+
+    const res = await openMicrophoneSession({
+      fftSize: 2048,
+      onUnexpectedEnd: () => {
+        micSessionRef.current = null;
+        setMicActive(false);
+        setMicSampleRate(null);
+        setMicErrorCode('disconnected');
+      },
+    });
+
+    if (!res.ok) {
+      setMicErrorCode(res.error);
       return;
     }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: {
-          echoCancellation: false,
-          noiseSuppression: false,
-          autoGainControl: false,
-        },
-      });
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-      const ctx = new AudioCtx();
-      const source = ctx.createMediaStreamSource(stream);
-      const analyser = ctx.createAnalyser();
-      analyser.fftSize = 2048;
-      analyser.smoothingTimeConstant = 0;
-      source.connect(analyser);
 
-      streamRef.current = stream;
-      audioCtxRef.current = ctx;
-      analyserRef.current = analyser;
-      bufRef.current = new Float32Array(new ArrayBuffer(analyser.fftSize * 4));
-      vocalRef.current.resetHistory();
-      dictionRef.current.reset();
-      setMicActive(true);
-      setMode('live');
-    } catch {
-      setMicError(t.studio.micErrorDenied);
-    }
-  }, [t.studio.micErrorDenied, t.studio.micErrorUnsupported]);
+    micSessionRef.current = res.session;
+    bufRef.current = new Float32Array(new ArrayBuffer(res.session.analyser.fftSize * 4));
+    vocalRef.current.resetHistory();
+    dictionRef.current.reset();
+    setMicSampleRate(res.session.sampleRate);
+    setMicActive(true);
+    setMode('live');
+  }, [stopMic]);
 
   useEffect(() => {
     return () => {
@@ -120,9 +107,13 @@ export function DictionStation() {
       lastTickRef.current = now;
 
       const s = stateRef.current;
-      if (s.micActive && analyserRef.current && audioCtxRef.current) {
-        analyserRef.current.getFloatTimeDomainData(bufRef.current);
-        const acoustic = vocalRef.current.analyze(bufRef.current, audioCtxRef.current.sampleRate, {
+      if (s.micActive && micSessionRef.current) {
+        const { audioCtx, analyser } = micSessionRef.current;
+        if (audioCtx.state === 'suspended' || (audioCtx.state as string) === 'interrupted') {
+          void audioCtx.resume().catch(() => {});
+        }
+        analyser.getFloatTimeDomainData(bufRef.current);
+        const acoustic = vocalRef.current.analyze(bufRef.current, audioCtx.sampleRate, {
           timestamp: now,
         });
         setDFrame(dictionRef.current.analyzeFromAcoustic(acoustic));
@@ -171,7 +162,7 @@ export function DictionStation() {
           <button
             type="button"
             onClick={() => (micActive ? stopMic() : void startMic())}
-            className={`inline-flex min-h-[42px] items-center gap-2 rounded-md border px-4 text-sm font-medium cursor-pointer ${
+            className={`inline-flex min-h-[44px] items-center gap-2 rounded-md border px-4 text-sm font-medium cursor-pointer ${
               micActive
                 ? 'border-[#DC5454]/60 bg-[#DC5454]/15 text-[#ECEAE4]'
                 : 'border-[#D4943A] bg-[#D4943A] text-[#121315]'
@@ -188,21 +179,51 @@ export function DictionStation() {
               vocalRef.current.resetHistory();
               setDFrame(EMPTY_DICTION);
             }}
-            className="inline-flex min-h-[42px] items-center gap-1.5 rounded-md border border-[#373C45] bg-[#1E2125] px-3 text-xs font-medium text-[#B4B0A8] hover:text-[#ECEAE4] cursor-pointer"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#373C45] bg-[#1E2125] px-3.5 text-xs font-medium text-[#B4B0A8] hover:text-[#ECEAE4] cursor-pointer"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>{t.diction.resetBtn}</span>
           </button>
+
+          {micActive && micSampleRate && (
+            <span className="inline-flex min-h-[36px] items-center gap-1.5 rounded-md border border-[#42A871]/40 bg-[#42A871]/10 px-2.5 font-mono-num text-xs text-[#42A871]">
+              <span className="h-2 w-2 rounded-full bg-[#42A871]" />
+              <span>
+                {t.studio.micLiveBadge} · {(micSampleRate / 1000).toFixed(1)} kHz
+              </span>
+            </span>
+          )}
         </div>
       </div>
 
-      {micError && (
+      {micErrorCode && (
         <div
           role="alert"
-          className="mb-4 flex items-center gap-2.5 rounded-md border border-[#DC5454]/50 bg-[#DC5454]/12 px-4 py-3 text-sm text-[#ECEAE4]"
+          className="mb-4 rounded-md border border-[#DC5454]/50 bg-[#DC5454]/12 px-4 py-3 text-sm text-[#ECEAE4]"
         >
-          <AlertTriangle className="h-4 w-4 shrink-0 text-[#DC5454]" />
-          <span>{micError}</span>
+          <div className="flex items-start gap-2.5">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#DC5454]" />
+            <div className="space-y-1">
+              <div className="font-medium">
+                {micErrorCode === 'permission_denied'
+                  ? t.studio.micErrorDenied
+                  : micErrorCode === 'insecure_context'
+                    ? t.studio.micErrorInsecure
+                    : micErrorCode === 'no_device'
+                      ? t.studio.micErrorNoDevice
+                      : micErrorCode === 'device_busy'
+                        ? t.studio.micErrorBusy
+                        : micErrorCode === 'disconnected'
+                          ? t.studio.micDisconnected
+                          : t.studio.micErrorUnsupported}
+              </div>
+              {micErrorCode === 'permission_denied' && (
+                <p className="text-xs leading-relaxed text-[#ECEAE4]/85">
+                  {t.studio.micErrorDeniedHelp}
+                </p>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
@@ -214,7 +235,7 @@ export function DictionStation() {
             stopMic();
             setMode('demo');
           }}
-          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded border px-3 text-xs font-medium cursor-pointer ${
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded border px-3.5 text-xs font-medium cursor-pointer ${
             mode === 'demo' && !micActive
               ? 'border-[#D4943A]/70 bg-[#D4943A]/14 text-[#ECEAE4]'
               : 'border-[#272B31] text-[#B4B0A8] hover:text-[#ECEAE4]'
@@ -229,7 +250,7 @@ export function DictionStation() {
             setMode('live');
             if (!micActive) void startMic();
           }}
-          className={`inline-flex min-h-[36px] items-center gap-1.5 rounded border px-3 text-xs font-medium cursor-pointer ${
+          className={`inline-flex min-h-[44px] items-center gap-1.5 rounded border px-3.5 text-xs font-medium cursor-pointer ${
             micActive
               ? 'border-[#42A871]/70 bg-[#42A871]/14 text-[#ECEAE4]'
               : 'border-[#272B31] text-[#B4B0A8] hover:text-[#ECEAE4]'
@@ -272,7 +293,7 @@ export function DictionStation() {
 
       {/* Drill Selector & Reading Card */}
       <div className="mb-5 rounded-lg border border-[#272B31] bg-[#141619] p-4">
-        <div className="mb-3 flex flex-wrap gap-1.5">
+        <div className="mb-3 flex flex-wrap gap-2">
           {DICTION_DRILLS.map((item) => {
             const label = locale === 'tr' ? item.tr.title : item.en.title;
             const active = item.id === selectedDrillId;
@@ -281,7 +302,7 @@ export function DictionStation() {
                 key={item.id}
                 type="button"
                 onClick={() => setSelectedDrillId(item.id)}
-                className={`rounded border px-2.5 py-1.5 text-xs font-medium cursor-pointer ${
+                className={`min-h-[40px] rounded border px-3 py-1.5 text-xs font-medium cursor-pointer ${
                   active
                     ? 'border-[#D4943A]/70 bg-[#D4943A]/15 text-[#ECEAE4]'
                     : 'border-[#272B31] bg-[#181A1D] text-[#B4B0A8] hover:text-[#ECEAE4]'

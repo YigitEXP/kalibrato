@@ -37,14 +37,18 @@ export function CentMeter({ cents, toleranceCents, isActive, isStrain }: CentMet
   return (
     <div className="acoustic-well rounded-lg p-4">
       <div className="mb-2 flex items-center justify-between text-xs uppercase tracking-wider text-[#B4B0A8]">
-        <span>{t.studio.meterFlat} (-60c)</span>
+        <span>
+          {t.studio.meterFlat} (<span className="normal-case font-mono-num">-60c</span>)
+        </span>
         <span
           className="font-mono-num font-semibold"
           style={{ color: barColor }}
         >
           {zoneLabel}
         </span>
-        <span>{t.studio.meterSharp} (+60c)</span>
+        <span>
+          {t.studio.meterSharp} (<span className="normal-case font-mono-num">+60c</span>)
+        </span>
       </div>
 
       <div className="relative h-8 w-full overflow-hidden rounded bg-[#15171A] border border-[#272B31]">

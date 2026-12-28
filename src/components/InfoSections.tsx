@@ -1,5 +1,6 @@
 import { AlertCircle, ArrowRight, Check, Info } from 'lucide-react';
 import { useI18n } from '../i18n';
+import { MathMethodDiagram } from './AcousticVisuals';
 
 export function InfoSections() {
   const { t } = useI18n();
@@ -75,12 +76,15 @@ export function InfoSections() {
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {t.method.cards.map((card) => (
-            <div key={card.id} className="rack-panel rounded-xl p-5">
-              <h3 className="text-sm font-semibold text-[#ECEAE4]">{card.title}</h3>
-              <div className="my-3 acoustic-well rounded-md px-3.5 py-2.5 font-mono-num text-sm text-[#D4943A] overflow-x-auto">
-                {card.formula}
+            <div key={card.id} className="rack-panel rounded-xl p-5 flex flex-col justify-between">
+              <div>
+                <h3 className="text-sm font-semibold text-[#ECEAE4]">{card.title}</h3>
+                <MathMethodDiagram id={card.id} />
+                <div className="my-3 acoustic-well rounded-md px-3.5 py-2.5 font-mono-num text-sm text-[#D4943A] overflow-x-auto">
+                  {card.formula}
+                </div>
+                <p className="text-xs leading-relaxed text-[#B4B0A8]">{card.explanation}</p>
               </div>
-              <p className="text-xs leading-relaxed text-[#B4B0A8]">{card.explanation}</p>
               <div className="mt-3 border-t border-[#272B31] pt-2.5 font-mono-num text-[11px] text-[#ECEAE4]/85">
                 {card.threshold}
               </div>

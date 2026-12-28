@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { AudioWaveform, Globe, LogOut, User } from 'lucide-react';
+import { AudioWaveform, Globe, LogOut, Menu, User, X } from 'lucide-react';
 import { getActiveUser, signOutUser, type LocalUser } from './audio/authStore';
 import { loadProgress, type StoredProgress } from './audio/progressStore';
 import { BRAND } from './config/brand';
+import { HeroAcousticGraphic } from './components/AcousticVisuals';
 import { AuthModal } from './components/AuthModal';
 import { DeveloperNote } from './components/DeveloperNote';
 import { DictionStation } from './components/DictionStation';
@@ -18,6 +19,7 @@ export function App() {
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
   const [progress, setProgress] = useState<StoredProgress>(() => loadProgress(getActiveUser()?.id));
   const [activeTrack, setActiveTrack] = useState<'singing' | 'diction'>('singing');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleAuthenticated = (nextUser: LocalUser) => {
     setUser(nextUser);
@@ -60,33 +62,33 @@ export function App() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
-            {/* Local Account Auth Actions */}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {/* Local Account Auth Actions (Desktop / Tablet >= sm) */}
             {user ? (
-              <div className="flex items-center gap-1.5">
-                <span className="inline-flex items-center gap-1.5 rounded-md border border-[#373C45] bg-[#181A1D] px-2.5 py-1.5 text-xs font-medium text-[#ECEAE4]">
+              <div className="hidden sm:flex items-center gap-1.5">
+                <span className="inline-flex min-h-[40px] items-center gap-1.5 rounded-md border border-[#373C45] bg-[#181A1D] px-2.5 py-1.5 text-xs font-medium text-[#ECEAE4]">
                   <User className="h-3.5 w-3.5 text-[#D4943A]" />
-                  <span className="max-w-[90px] truncate">{user.name}</span>
+                  <span className="max-w-[96px] truncate">{user.name}</span>
                 </span>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="inline-flex min-h-[34px] items-center gap-1 rounded-md border border-[#272B31] px-2 text-xs text-[#B4B0A8] hover:text-[#ECEAE4] cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-md border border-[#272B31] px-2.5 text-xs text-[#B4B0A8] hover:text-[#ECEAE4] cursor-pointer"
                   aria-label={t.auth.logoutBtn}
                 >
                   <LogOut className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">{t.auth.logoutBtn}</span>
+                  <span>{t.auth.logoutBtn}</span>
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5">
+              <div className="hidden sm:flex items-center gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     setAuthModalMode('login');
                     setAuthModalOpen(true);
                   }}
-                  className="inline-flex min-h-[34px] items-center rounded-md border border-[#373C45] bg-[#181A1D] px-2.5 sm:px-3 text-xs font-medium text-[#ECEAE4] hover:border-[#B4B0A8] cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center rounded-md border border-[#373C45] bg-[#181A1D] px-3 text-xs font-medium text-[#ECEAE4] hover:border-[#B4B0A8] cursor-pointer"
                 >
                   {t.auth.loginBtn}
                 </button>
@@ -96,16 +98,16 @@ export function App() {
                     setAuthModalMode('register');
                     setAuthModalOpen(true);
                   }}
-                  className="hidden sm:inline-flex min-h-[34px] items-center rounded-md border border-[#D4943A] bg-[#D4943A]/15 px-3 text-xs font-semibold text-[#D4943A] hover:bg-[#D4943A] hover:text-[#121315] transition-colors cursor-pointer"
+                  className="inline-flex min-h-[40px] items-center rounded-md border border-[#D4943A] bg-[#D4943A]/15 px-3 text-xs font-semibold text-[#D4943A] hover:bg-[#D4943A] hover:text-[#121315] transition-colors cursor-pointer"
                 >
                   {t.auth.registerBtn}
                 </button>
               </div>
             )}
 
-            {/* Explicit TR / EN Toggle */}
+            {/* Explicit TR / EN Toggle (44px touch height on mobile) */}
             <div
-              className="inline-flex items-center rounded-md border border-[#373C45] bg-[#181A1D] p-0.5"
+              className="inline-flex min-h-[44px] sm:min-h-[40px] items-center rounded-md border border-[#373C45] bg-[#181A1D] p-0.5"
               role="group"
               aria-label="Language"
             >
@@ -115,7 +117,7 @@ export function App() {
                   key={lang}
                   type="button"
                   onClick={() => setLocale(lang)}
-                  className={`min-h-[30px] rounded px-2 text-xs font-semibold uppercase transition-colors cursor-pointer ${
+                  className={`min-h-[38px] sm:min-h-[34px] min-w-[38px] rounded px-2.5 text-xs font-semibold uppercase transition-colors cursor-pointer ${
                     locale === lang
                       ? 'bg-[#D4943A] text-[#121315]'
                       : 'text-[#B4B0A8] hover:text-[#ECEAE4]'
@@ -125,38 +127,132 @@ export function App() {
                 </button>
               ))}
             </div>
+
+            {/* Mobile Hamburger Menu Button (< md) */}
+            <button
+              type="button"
+              data-mobile-menu="trigger"
+              onClick={() => setMobileMenuOpen((o) => !o)}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-nav-panel"
+              aria-label={mobileMenuOpen ? t.nav.menuClose : t.nav.menuOpen}
+              className="inline-flex h-11 w-11 items-center justify-center rounded-md border border-[#373C45] bg-[#181A1D] text-[#ECEAE4] hover:border-[#D4943A] md:hidden cursor-pointer"
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
+
+        {/* Mobile Dropdown Navigation & Account Drawer (< md) */}
+        {mobileMenuOpen && (
+          <div
+            id="mobile-nav-panel"
+            className="border-t border-[#272B31] bg-[#141619] px-4 py-3 md:hidden"
+          >
+            <nav className="flex flex-col gap-1">
+              {(
+                [
+                  { href: '#studio', label: t.nav.studio },
+                  { href: '#cases', label: t.nav.cases },
+                  { href: '#method', label: t.nav.method },
+                  { href: '#roadmap', label: t.nav.roadmap },
+                ] as const
+              ).map((link) => (
+                <a
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-[#ECEAE4] hover:bg-[#1E2125]"
+                >
+                  {link.label}
+                </a>
+              ))}
+            </nav>
+
+            <div className="mt-3 border-t border-[#272B31] pt-3 sm:hidden">
+              {user ? (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="inline-flex items-center gap-2 text-sm font-medium text-[#ECEAE4]">
+                    <User className="h-4 w-4 text-[#D4943A]" />
+                    <span className="truncate">{user.name}</span>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleSignOut();
+                      setMobileMenuOpen(false);
+                    }}
+                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-md border border-[#373C45] bg-[#181A1D] px-3.5 text-xs font-medium text-[#ECEAE4] cursor-pointer"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>{t.auth.logoutBtn}</span>
+                  </button>
+                </div>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setAuthModalMode('login');
+                      setAuthModalOpen(true);
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#373C45] bg-[#181A1D] px-3 text-xs font-medium text-[#ECEAE4] cursor-pointer"
+                  >
+                    {t.auth.loginBtn}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMobileMenuOpen(false);
+                      setAuthModalMode('register');
+                      setAuthModalOpen(true);
+                    }}
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#D4943A] bg-[#D4943A] px-3 text-xs font-semibold text-[#121315] cursor-pointer"
+                  >
+                    {t.auth.registerBtn}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        )}
       </header>
 
       <main id="top">
         {/* Focused Editorial Hero (3-second clarity, zero fluff) */}
         <section className="border-b border-[#272B31] bg-[#141619]">
-          <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-            <div className="max-w-3xl">
-              <div className="mb-3 inline-flex items-center gap-2 rounded border border-[#373C45] bg-[#181A1D] px-2.5 py-1 text-[11px] font-medium text-[#D4943A]">
-                {t.hero.eyebrow}
-              </div>
-              <h1 className="text-3xl font-semibold tracking-tight text-[#ECEAE4] sm:text-5xl sm:leading-[1.1]">
-                {t.hero.title}
-              </h1>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#B4B0A8] sm:text-base">
-                {t.hero.subtitle}
-              </p>
+          <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-16">
+            <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
+              <div className="lg:col-span-7">
+                <div className="mb-3 inline-flex items-center gap-2 rounded border border-[#373C45] bg-[#181A1D] px-2.5 py-1 text-[11px] font-medium text-[#D4943A]">
+                  {t.hero.eyebrow}
+                </div>
+                <h1 className="text-3xl font-semibold tracking-tight text-[#ECEAE4] sm:text-5xl sm:leading-[1.1]">
+                  {t.hero.title}
+                </h1>
+                <p className="mt-4 max-w-2xl text-sm leading-relaxed text-[#B4B0A8] sm:text-base">
+                  {t.hero.subtitle}
+                </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
-                <a
-                  href="#studio"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#D4943A] bg-[#D4943A] px-5 text-sm font-semibold text-[#121315] hover:bg-[#E0A14A] transition-colors"
-                >
-                  {t.hero.ctaPrimary}
-                </a>
-                <a
-                  href="#cases"
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#373C45] bg-[#181A1D] px-5 text-sm font-medium text-[#ECEAE4] hover:border-[#B4B0A8] transition-colors"
-                >
-                  {t.hero.ctaSecondary}
-                </a>
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  <a
+                    href="#studio"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#D4943A] bg-[#D4943A] px-5 text-sm font-semibold text-[#121315] hover:bg-[#E0A14A] transition-colors"
+                  >
+                    {t.hero.ctaPrimary}
+                  </a>
+                  <a
+                    href="#cases"
+                    className="inline-flex min-h-[44px] items-center justify-center rounded-md border border-[#373C45] bg-[#181A1D] px-5 text-sm font-medium text-[#ECEAE4] hover:border-[#B4B0A8] transition-colors"
+                  >
+                    {t.hero.ctaSecondary}
+                  </a>
+                </div>
+              </div>
+
+              <div className="lg:col-span-5">
+                <HeroAcousticGraphic locale={locale} />
               </div>
             </div>
 
@@ -222,7 +318,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setActiveTrack('singing')}
-              className={`min-h-[42px] rounded-md px-4 text-sm font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] rounded-md px-4 text-sm font-semibold transition-colors cursor-pointer ${
                 activeTrack === 'singing'
                   ? 'bg-[#D4943A] text-[#121315]'
                   : 'text-[#B4B0A8] hover:text-[#ECEAE4]'
@@ -233,7 +329,7 @@ export function App() {
             <button
               type="button"
               onClick={() => setActiveTrack('diction')}
-              className={`min-h-[42px] rounded-md px-4 text-sm font-semibold transition-colors cursor-pointer ${
+              className={`min-h-[44px] rounded-md px-4 text-sm font-semibold transition-colors cursor-pointer ${
                 activeTrack === 'diction'
                   ? 'bg-[#D4943A] text-[#121315]'
                   : 'text-[#B4B0A8] hover:text-[#ECEAE4]'

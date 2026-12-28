@@ -29,6 +29,20 @@ function verdictColor(verdict: AcousticVerdict): string {
   }
 }
 
+function renderHeadingPreservingUnits(title: string) {
+  // Preserves SI / acoustic unit casing (kHz, Hz, dBFS, dB, cent, ms) inside uppercase headings
+  const parts = title.split(/(\b\d*(?:\.\d+)?\s*(?:kHz|Hz|dBFS|dB|cent|ms)\b|\([0-9.\s\-–]+(?:kHz|Hz|dBFS|dB|c)\))/g);
+  return parts.map((part, idx) =>
+    /(?:kHz|Hz|dBFS|dB|cent|ms|\dc\))/.test(part) ? (
+      <span key={idx} className="normal-case font-mono-num">
+        {part}
+      </span>
+    ) : (
+      <span key={idx}>{part}</span>
+    ),
+  );
+}
+
 export function TelemetryCharts({
   spectrum,
   trace,
@@ -139,8 +153,8 @@ export function TelemetryCharts({
     <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
       <div className="acoustic-well rounded-lg p-3">
         <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-wider text-[#B4B0A8]">
-          <span>{traceTitle}</span>
-          <span className="font-mono-num text-[#8E8B83]">±80c</span>
+          <span>{renderHeadingPreservingUnits(traceTitle)}</span>
+          <span className="normal-case font-mono-num text-[#8E8B83]">±80c</span>
         </div>
         <canvas
           ref={traceCanvasRef}
@@ -153,7 +167,7 @@ export function TelemetryCharts({
 
       <div className="acoustic-well rounded-lg p-3">
         <div className="mb-2 flex items-center justify-between text-[11px] uppercase tracking-wider text-[#B4B0A8]">
-          <span>{spectrumTitle}</span>
+          <span>{renderHeadingPreservingUnits(spectrumTitle)}</span>
           <span className="font-mono-num text-[#8E8B83]">FFT 2048</span>
         </div>
         <canvas
