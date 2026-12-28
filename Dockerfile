@@ -14,7 +14,12 @@ COPY src ./src
 RUN npm run check:i18n && npm run build
 
 # Stage 2: Minimal non-root unprivileged Nginx runtime
-FROM nginxinc/nginx-unprivileged:1.27-alpine
+FROM nginxinc/nginx-unprivileged:alpine
+
+# Patch OS packages to eliminate known CVEs, then return to non-root user 101
+USER 0
+RUN apk upgrade --no-cache
+USER 101
 
 # Copy hardened Nginx configuration
 COPY --chown=101:101 nginx/nginx.conf /etc/nginx/nginx.conf
