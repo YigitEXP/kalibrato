@@ -25,6 +25,7 @@ export interface TranslationDict {
   studio: {
     moduleSinging: string;
     moduleDiction: string;
+    moduleEnglish: string;
     sectionTitle: string;
     sectionSub: string;
     modeLive: string;
@@ -288,6 +289,68 @@ export interface TranslationDict {
       cryptoUnavailable: string;
     };
   };
+  english: {
+    title: string;
+    subtitle: string;
+    scopeLocalBadge: string;
+    scopeApproxBadge: string;
+    scopeDisclosure: string;
+    accentTitle: string;
+    accentGoalNote: string;
+    demoMode: string;
+    liveMode: string;
+    resetBtn: string;
+    presets: {
+      steady: string;
+      hesitant: string;
+      rushed_flat: string;
+    };
+    presetDescs: {
+      steady: string;
+      hesitant: string;
+      rushed_flat: string;
+    };
+    readingTitle: string;
+    customTextLabel: string;
+    customTextPlaceholder: string;
+    useCustomBtn: string;
+    targetPaceLabel: string;
+    metrics: {
+      wpm: string;
+      wpmHint: string;
+      level: string;
+      pauses: string;
+      restarts: string;
+      pitchRange: string;
+      pauseShare: string;
+    };
+    verdicts: {
+      IDLE: { label: string; detail: string };
+      STEADY: { label: string; detail: string };
+      HESITANT: { label: string; detail: string };
+      RUSHED: { label: string; detail: string };
+      MONOTONE: { label: string; detail: string };
+    };
+    logTitle: string;
+    logEmpty: string;
+    logTypes: {
+      pause: string;
+      stall: string;
+      restart: string;
+    };
+    connectorsTitle: string;
+    connectorsSub: string;
+    connectorLabels: {
+      structure: string;
+      pauseHint: string;
+      example: string;
+      avoid: string;
+    };
+    quizTitle: string;
+    quizSub: string;
+    quizCorrect: string;
+    quizWrong: string;
+  };
   psychology: {
     title: string;
     body: string;
@@ -325,6 +388,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     studio: {
       moduleSinging: 'Şan Dersi',
       moduleDiction: 'Diksiyon Eğitimi',
+      moduleEnglish: 'İngilizce',
       sectionTitle: 'Ölçüm Ekranı',
       sectionSub:
         'Mikrofonunu açıp hemen sesini deneyebilirsin. İstersen hazır test sinyallerine tıklayıp temiz, pesleşmiş veya bağırmalı bir seste ekranın nasıl tepki verdiğini gör.',
@@ -752,6 +816,86 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         cryptoUnavailable: 'Bu tarayıcı Web Crypto şifreleme desteğini sunmuyor.',
       },
     },
+    english: {
+      title: 'İngilizce Telaffuz, Akıcılık ve Bağlaç Stüdyosu',
+      subtitle:
+        'Hedef aksan profili (US / UK), duraksama ve tekrar izleme, bağlaç yerleşimi ve kısa yazılı kontrol.',
+      scopeLocalBadge: 'Yerel DSP / VAD',
+      scopeApproxBadge: 'Yaklaşık / Harici ASR Yok',
+      scopeDisclosure:
+        'Duraksama, sessizlik (< -42 dBFS / < -70 dBFS), RMS/dBFS seviyesi, perde aralığı ve kısa tekrar/başlatma tahmini doğrudan cihazdaki DSP/VAD hattından gelir. Kelime/dk sayısı hece vuruşu tahminidir. Fonem bazlı aksan benzerliği ve tam kelime dökümü (ASR) bu yerel sürümde yer almaz; isteğe bağlı harici analiz adımıdır.',
+      accentTitle: 'Hedef Aksan Profili',
+      accentGoalNote: 'Ayırt edici kelimeler (tek bir okuma içinde tutarlılık için):',
+      demoMode: 'Hazır Test Sesleri',
+      liveMode: 'Canlı Okuma',
+      resetBtn: 'Sıfırla',
+      presets: {
+        steady: 'Dengeli Akış',
+        hesitant: 'Takılmalı / Duraksamalı',
+        rushed_flat: 'Aceleci / Düz',
+      },
+      presetDescs: {
+        steady: '134 kelime/dk civarı, yerinde duraklamalar ve canlı tonlama.',
+        hesitant: 'Uzun takılmalar ve tekrar/yeniden başlama belirtileri.',
+        rushed_flat: '188+ kelime/dk hız, düşük duraklama ve dar perde aralığı.',
+      },
+      readingTitle: 'Okuma Metni',
+      customTextLabel: 'Kendi metnin',
+      customTextPlaceholder: 'Örn. However, the schedule shifted; we finished the drill, albeit slowly.',
+      useCustomBtn: 'Kendi Metnimi Kullan',
+      targetPaceLabel: 'Rahat Tempo',
+      metrics: {
+        wpm: 'Kelime Hızı (Tahmin)',
+        wpmHint: 'Hece vuruşundan yaklaşık hesap',
+        level: 'Seviye',
+        pauses: 'Duraksama / Takılma',
+        restarts: 'Tekrar Belirtisi',
+        pitchRange: 'Perde Aralığı',
+        pauseShare: 'Sessizlik Payı',
+      },
+      verdicts: {
+        IDLE: {
+          label: 'Ses Bekleniyor',
+          detail: 'Mikrofonu açıp metni normal sesinle oku veya test sinyallerini incele.',
+        },
+        STEADY: {
+          label: 'Dengeli Akış',
+          detail: 'Tempo, nefes araları ve perde hareketi kararlı görünüyor.',
+        },
+        HESITANT: {
+          label: 'Sık Duraksama / Takılma',
+          detail: 'Uzun boşluklar veya kısa yeniden başlamalar yakalandı. Cümleyi daha kısa parçalara bölüp tekrar oku.',
+        },
+        RUSHED: {
+          label: 'Hızlı ve Sıkışık',
+          detail: 'Tahmini kelime hızı yüksek ve virgül duraklamaları atlanıyor. Bağlaç öncesinde kısa nefes bırak.',
+        },
+        MONOTONE: {
+          label: 'Dar Tonlama Aralığı',
+          detail: 'Perde değişimi dar kalıyor. Karşıtlık bağlaçlarından sonraki anahtar kelimeyi hafifçe yükselt.',
+        },
+      },
+      logTitle: 'Zaman Damgalı Duraksama ve Takılma Kaydı',
+      logEmpty: 'Henüz kaydedilen bir duraksama veya takılma yok.',
+      logTypes: {
+        pause: 'Duraksama',
+        stall: 'Uzun Takılma',
+        restart: 'Tekrar / Yeniden Başlama',
+      },
+      connectorsTitle: 'Bağlaç Yerleşim ve Nefes Rehberi',
+      connectorsSub:
+        'Özellikle “however”, “whereas” ve “albeit” bağlaçlarının noktalama, cümle yapısı ve duraklama farkları.',
+      connectorLabels: {
+        structure: 'Yapı',
+        pauseHint: 'Nefes / Vurgu',
+        example: 'Örnek',
+        avoid: 'Kaçınılan Hata',
+      },
+      quizTitle: 'Kısa Bağlam ve Yapı Kontrolü',
+      quizSub: 'Üç hızlı soruyla bağlaçların cümle içi sınırlarını kontrol et.',
+      quizCorrect: 'Doğru seçim.',
+      quizWrong: 'Uymuyor.',
+    },
     psychology: {
       title: 'Kendi sesimizi neden olduğundan farklı duyarız?',
       body: 'Ses kaydını ilk kez dinlediğinde “bu gerçekten benim sesim mi?” demen çok normal. Konuşurken ya da şarkı söylerken sesi yalnızca havadan değil, kafatası kemikleri üzerinden de duyarsın.',
@@ -798,6 +942,7 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
     studio: {
       moduleSinging: 'Singing',
       moduleDiction: 'Diction',
+      moduleEnglish: 'English',
       sectionTitle: 'Measurement Console',
       sectionSub:
         'Turn on your microphone to test your own voice, or click one of the sample signals to see how clean, flat, off-pitch, and strained sounds show up.',
@@ -1224,6 +1369,86 @@ export const TRANSLATIONS: Record<Locale, TranslationDict> = {
         invalidCredentials: 'Email or password does not match.',
         cryptoUnavailable: 'This browser does not support Web Crypto hashing.',
       },
+    },
+    english: {
+      title: 'English Pronunciation, Fluency & Connector Studio',
+      subtitle:
+        'Target accent profiles (US / UK), local pause and hesitation tracking, connector placement, and a short usage check.',
+      scopeLocalBadge: 'Local DSP / VAD',
+      scopeApproxBadge: 'Approximate / No Cloud ASR',
+      scopeDisclosure:
+        'Pauses, silence (< -42 dBFS / < -70 dBFS), RMS/dBFS level, pitch range, and short-burst restart counts come directly from the local DSP/VAD pipeline. Words-per-minute is an estimate from syllable onsets. Phoneme-level accent matching and exact word transcripts require optional external ASR and are not claimed by this local build.',
+      accentTitle: 'Target Accent Profile',
+      accentGoalNote: 'Distinguishing words (aim for consistency across a passage):',
+      demoMode: 'Sample Signals',
+      liveMode: 'Live Reading',
+      resetBtn: 'Reset',
+      presets: {
+        steady: 'Steady Flow',
+        hesitant: 'Hesitant / Stalling',
+        rushed_flat: 'Rushed / Flat',
+      },
+      presetDescs: {
+        steady: 'Around 134 wpm with clean pauses and natural pitch range.',
+        hesitant: 'Long silence stalls and short restart bursts.',
+        rushed_flat: '188+ wpm pace, minimal pauses, narrow pitch contour.',
+      },
+      readingTitle: 'Reading Passage',
+      customTextLabel: 'Your own text',
+      customTextPlaceholder: 'e.g. However, the schedule shifted; we finished the drill, albeit slowly.',
+      useCustomBtn: 'Use Custom Text',
+      targetPaceLabel: 'Comfortable Pace',
+      metrics: {
+        wpm: 'Word Rate (Est.)',
+        wpmHint: 'Approximated from syllable onsets',
+        level: 'Level',
+        pauses: 'Pauses / Stalls',
+        restarts: 'Restart Bursts',
+        pitchRange: 'Pitch Range',
+        pauseShare: 'Pause Share',
+      },
+      verdicts: {
+        IDLE: {
+          label: 'Waiting for Speech',
+          detail: 'Start the mic and read the passage normally, or inspect the sample signals.',
+        },
+        STEADY: {
+          label: 'Steady Flow',
+          detail: 'Pace, breathing pauses, and pitch movement look balanced.',
+        },
+        HESITANT: {
+          label: 'Frequent Pauses / Stalls',
+          detail: 'Long gaps or short restart bursts showed up. Chunk the sentence shorter and read again.',
+        },
+        RUSHED: {
+          label: 'Fast and Compressed',
+          detail: 'Estimated rate is high and comma pauses are shrinking. Leave a brief beat before connectors.',
+        },
+        MONOTONE: {
+          label: 'Narrow Pitch Contour',
+          detail: 'Pitch movement stays tight. Lift slightly on the contrasting phrase after connectors.',
+        },
+      },
+      logTitle: 'Timestamped Pause & Hesitation Log',
+      logEmpty: 'No pauses or hesitation events recorded yet.',
+      logTypes: {
+        pause: 'Pause',
+        stall: 'Long Stall',
+        restart: 'Restart / Repeat',
+      },
+      connectorsTitle: 'Connector Placement & Breath Guide',
+      connectorsSub:
+        'Structure, comma pauses, and stress notes — paying special attention to “however”, “whereas”, and “albeit”.',
+      connectorLabels: {
+        structure: 'Structure',
+        pauseHint: 'Breath / Stress',
+        example: 'Example',
+        avoid: 'Common Error',
+      },
+      quizTitle: 'Quick Context & Structure Check',
+      quizSub: 'Three concise questions to verify connector boundaries.',
+      quizCorrect: 'Accurate choice.',
+      quizWrong: 'Not a fit.',
     },
     psychology: {
       title: 'Why your own voice sounds different in recordings',

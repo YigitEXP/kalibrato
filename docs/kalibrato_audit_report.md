@@ -74,3 +74,18 @@ Bu rapor, depo içi göreli yollarla paylaşılabilir hale getirilmiş güncel i
 2. **Masaüstü Firefox:** Windows geliştirme ortamında Firefox ikilisi kurulu olmadığı için `getUserMedia` ham ses kısıtları (`echoCancellation: false` vb.) ve `AudioContext` davranışı manuel test edilmeli.
 3. **Bluetooth / Kulaklık Değişimi:** `devicechange` ve `sampleRate` değişimi kurtarma akışı eklendi; ancak gerçek Bluetooth kulaklık (ör. HFP/A2DP profil geçişi) ile canlı ses kopması ve geri gelme senaryosu fiziksel cihazda doğrulanmalı.
 4. **Performans ve Pil Ölçümü:** `visibilitychange` duraklatması eklendi; ancak düşük donanımlı Android telefonlarda sürekli 2048 FFT + YIN CPU kullanımı ve kare hızı profili (DevTools Performance / real-device thermal test) henüz ölçülmedi.
+
+---
+
+## Bölüm D — İngilizce Telaffuz, Akıcılık ve Bağlaç Stüdyosu (`EnglishStation`)
+
+- **Eklenen Dosyalar:**
+  - `src/data/englishPrompts.ts`: `en-US` ve `en-GB` hedef aksan profilleri (ayırt edici kelimeler ve IPA ipuçları), 10 bağlaç kartı (`however`, `whereas`, `albeit`, `although`, `though`, `even though`, `despite`, `in spite of the fact that`, `furthermore`, `in conclusion`), 3 okuma metni ve 3 soruluk bağlam/yapı kontrolü.
+  - `src/audio/englishFluencyEngine.ts`: Yerel DSP/VAD (`< -42 dBFS` konuşma duraklaması, `< -70 dBFS` dijital sessizlik), tekrar/yeniden başlama tahmini, yaklaşık kelime/dk (`hece vuruşu / 1.55`), perde aralığı ve zaman damgalı olay günlüğü.
+  - `src/components/EnglishStation.tsx`: Aksan seçici, özel metin giriş alanı, bağlaç rehberi, yazılı kontrol ve `microphoneStream.ts` yaşam döngüsü (`stop()`, `resuming` kilidi, `visibilitychange`, `role="status"` uyarıları).
+- **Şeffaf Ölçüm Sınırı:** Duraksama, sessizlik, RMS/dBFS ve perde konturu yerel DSP/VAD hattından gelir. Kelime/dk sayısı yaklaşık tahmindir. Fonem bazlı aksan benzerliği ve tam kelime dökümü (ASR) bu yerel sürümde yer almaz; isteğe bağlı harici analiz adımıdır.
+- **Manuel Cihaz Test Listesi (İngilizce Stüdyosu Dahil):**
+  - Fiziksel iOS Safari üzerinde `EnglishStation` canlı mikrofon izni, kesinti ve sekme dönüşü testi.
+  - Masaüstü Firefox üzerinde ham `getUserMedia` kısıtları ve `AudioContext` davranışı testi.
+  - Gerçek Bluetooth kulaklık profil geçişi (`sampleRate` farkı ve `devicechange` uyarısı) testi.
+  - Gerçek insan konuşmasıyla `restart` (tekrar/yeniden başlama) ve `< -42 dBFS` duraklama eşiklerinin gürültülü ortamlarda ince kalibrasyonu.

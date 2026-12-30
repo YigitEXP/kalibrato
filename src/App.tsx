@@ -7,6 +7,7 @@ import { HeroAcousticGraphic } from './components/AcousticVisuals';
 import { AuthModal } from './components/AuthModal';
 import { DeveloperNote } from './components/DeveloperNote';
 import { DictionStation } from './components/DictionStation';
+import { EnglishStation } from './components/EnglishStation';
 import { InfoSections } from './components/InfoSections';
 import { ProgressPanel } from './components/ProgressPanel';
 import { StudioStation } from './components/StudioStation';
@@ -18,7 +19,7 @@ export function App() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
   const [progress, setProgress] = useState<StoredProgress>(() => loadProgress(getActiveUser()?.id));
-  const [activeTrack, setActiveTrack] = useState<'singing' | 'diction'>('singing');
+  const [activeTrack, setActiveTrack] = useState<'singing' | 'diction' | 'english'>('singing');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const handleAuthenticated = (nextUser: LocalUser) => {
@@ -50,6 +51,13 @@ export function App() {
           <nav className="hidden items-center gap-6 text-xs font-medium text-[#B4B0A8] md:flex">
             <a href="#studio" className="hover:text-[#ECEAE4] transition-colors">
               {t.nav.studio}
+            </a>
+            <a
+              href="#studio-modules"
+              onClick={() => setActiveTrack('english')}
+              className="hover:text-[#ECEAE4] transition-colors"
+            >
+              {t.studio.moduleEnglish}
             </a>
             <a href="#cases" className="hover:text-[#ECEAE4] transition-colors">
               {t.nav.cases}
@@ -150,9 +158,25 @@ export function App() {
             className="border-t border-[#272B31] bg-[#141619] px-4 py-3 md:hidden"
           >
             <nav className="flex flex-col gap-1">
+              <a
+                href="#studio"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-[#ECEAE4] hover:bg-[#1E2125]"
+              >
+                {t.nav.studio}
+              </a>
+              <a
+                href="#studio-modules"
+                onClick={() => {
+                  setActiveTrack('english');
+                  setMobileMenuOpen(false);
+                }}
+                className="flex min-h-[44px] items-center rounded-md px-3 text-sm font-medium text-[#ECEAE4] hover:bg-[#1E2125]"
+              >
+                {t.studio.moduleEnglish}
+              </a>
               {(
                 [
-                  { href: '#studio', label: t.nav.studio },
                   { href: '#cases', label: t.nav.cases },
                   { href: '#method', label: t.nav.method },
                   { href: '#roadmap', label: t.nav.roadmap },
@@ -312,9 +336,9 @@ export function App() {
           </div>
         </section>
 
-        {/* Module Switcher: Singing Lessons vs Diction Training */}
+        {/* Module Switcher: Singing Lessons | Diction Training | English Studio */}
         <section id="studio-modules" className="mx-auto max-w-6xl px-4 pt-10 sm:px-6">
-          <div className="inline-flex rounded-lg border border-[#272B31] bg-[#141619] p-1">
+          <div className="inline-flex flex-wrap gap-1 rounded-lg border border-[#272B31] bg-[#141619] p-1">
             <button
               type="button"
               onClick={() => setActiveTrack('singing')}
@@ -337,18 +361,33 @@ export function App() {
             >
               {t.studio.moduleDiction}
             </button>
+            <button
+              type="button"
+              onClick={() => setActiveTrack('english')}
+              className={`min-h-[44px] rounded-md px-4 text-sm font-semibold transition-colors cursor-pointer ${
+                activeTrack === 'english'
+                  ? 'bg-[#D4943A] text-[#121315]'
+                  : 'text-[#B4B0A8] hover:text-[#ECEAE4]'
+              }`}
+            >
+              {t.studio.moduleEnglish}
+            </button>
           </div>
         </section>
 
-        {/* Active Station: Singing or Diction */}
+        {/* Active Station: Singing, Diction, or English */}
         {activeTrack === 'singing' ? (
           <>
             <StudioStation onProgressChange={setProgress} userId={user?.id} />
             <ProgressPanel progress={progress} onProgressChange={setProgress} userId={user?.id} />
           </>
-        ) : (
+        ) : activeTrack === 'diction' ? (
           <section id="studio" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
             <DictionStation />
+          </section>
+        ) : (
+          <section id="studio" className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+            <EnglishStation />
           </section>
         )}
 
